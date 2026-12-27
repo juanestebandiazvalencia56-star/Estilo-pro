@@ -334,7 +334,7 @@ if(data.session){usuarioActual=data.session.user;inicio.remove();mostrarPanel();
 <script>
 async function cerrarSesion(){await db.auth.signOut();location.reload();}
 db.auth.getSession().then(({data})=>{if(data.session)document.getElementById('btnSalir').style.display='block';});
-  function ocultarMenuCliente(){document.querySelectorAll('*').forEach(e=>{if(e.children.length===0&&e.textContent.trim()==='Mis sellos'){let p=e;for(let i=0;i<6&&p;i++){let r=p.getBoundingClientRect();if(p.textContent.includes('Perfil')&&r.height>30&&r.height<200&&r.width>innerWidth*0.8){p.style.display='none';break;}p=p.parentElement;}}});}
+  function ocultarMenuCliente(){document.querySelectorAll('*').forEach(e=>{if(e.children.length===0&&['Negocios','Mis sellos','Perfil'].includes(e.textContent.trim())){e.style.display='none';if(e.parentElement)e.parentElement.style.display='none';}});}
 db.auth.getSession().then(({data})=>{if(data.session){document.getElementById('btnSalir').style.display='block';if(data.session.user.email.toLowerCase()===SUPERADMIN.toLowerCase())setInterval(ocultarMenuCliente,500);}});
 </script>
 </body>
