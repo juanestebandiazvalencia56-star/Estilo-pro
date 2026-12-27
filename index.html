@@ -386,5 +386,23 @@ if(data.session){usuarioActual=data.session.user;entrarCliente();mostrarPanel();
 });
 cargarNegocios();
 </script>
+  <script>
+// Superadmin sin Mis sellos ni Mi negocio
+setInterval(()=>{
+  if(usuarioActual&&usuarioActual.email.toLowerCase()===SUPERADMIN){
+    const botones=document.querySelectorAll('nav button');
+    if(botones[1])botones[1].style.display='none';
+    if(botones[2])botones[2].style.display='none';
+    const soy=document.getElementById('btnSoyNegocio');
+    if(soy)soy.style.display='none';
+    const sellos=document.getElementById('vista-sellos');
+    if(sellos)sellos.classList.add('oculto');
+    if(botones[0]&&!botones[0].dataset.super){
+      botones[0].dataset.super='1';
+      botones[0].onclick=()=>{cerrarAuth();mostrar('negocios',botones[0]);};
+    }
+  }
+},400);
+  </script>
 </body>
 </html>
