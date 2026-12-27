@@ -337,5 +337,49 @@ async function cerrarSesion(){await db.auth.signOut();location.reload();}
 function ocultarMenuCliente(){document.querySelectorAll('*').forEach(e=>{let t=e.textContent.trim();if(e.children.length===0&&['Negocios','Mis sellos','Perfil'].includes(t)){e.style.display='none';if(e.parentElement)e.parentElement.style.display='none';}else if(e.children.length===0&&t.includes('Ver servicios y reservar')){let p=e;for(let i=0;i<6&&p;i++){let r=p.getBoundingClientRect();if(r.height>80&&r.height<350&&r.width>innerWidth*0.8){p.style.display='none';break;}p=p.parentElement;}}else if(e.children.length===0&&(t.includes('Soy negocio')||t.includes('Soy cliente')||t.includes('Pedir cita')||t.includes('Escoge un negocio'))){e.style.display='none';}});}
 db.auth.getSession().then(({data})=>{if(data.session){document.getElementById('btnSalir').style.display='block';if(data.session.user.email.toLowerCase()===SUPERADMIN.toLowerCase())setInterval(ocultarMenuCliente,500);}});
 </script>
+  <script>
+// Solo Google, sin correo ni clave
+document.getElementById('a-correo').style.display='none';
+document.getElementById('a-clave').style.display='none';
+document.querySelectorAll('#authForm button').forEach(b=>{
+  if(b.textContent.trim()==='Entrar')b.style.display='none';
+});
+const btnG=document.createElement('button');
+btnG.textContent='Entrar con Google';
+btnG.style.cssText='width:100%;padding:14px;background:#fff;color:#111;border:2px solid #111;border-radius:10px;font-weight:bold';
+btnG.onclick=entrarConGoogle;
+document.getElementById('authForm').prepend(btnG);
+
+// Registrar negocio ya estando adentro con Google
+async function registrarNegocio(){
+  const {data}=await db.auth.getSession();
+  if(!data.session){alert('Primero entra con Google.');return;}
+  usuarioActual=data.session.user;
+  const nombre=document.getElementById('r-nombre').value.trim();
+  if(!nombre){alert('Escribe el nombre del negocio.');return;}
+  const {error}=await db.from('negocios').insert({
+    nombre:nombre,
+    tipo:document.getElementById('r-tipo').value,
+    whatsapp:document.getElementById('r-whatsapp').value.trim(),
+    direccion:document.getElementById('r-direccion').value.trim(),
+    premio_descripcion:'El sexto servicio gratis',
+    dueno_id:usuarioActual.id,
+    dueno_email:usuarioActual.email,
+    activo:true
+  });
+  if(error){alert('Error: '+error.message);return;}
+  alert('Negocio registrado: '+nombre);
+  mostrarPanel(); cargarNegocios();
+}
+
+// Si entró con Google y no tiene negocio, mostrarle el registro
+setInterval(()=>{
+  const p=document.getElementById('panelNegocio');
+  if(p && p.textContent.includes('no tiene negocio')){
+    document.getElementById('authForm').style.display='block';
+    p.innerHTML='<p>Ya entraste con Google. Ahora registra tu negocio aquí arriba.</p>';
+  }
+},600);
+  </script>
 </body>
 </html>
