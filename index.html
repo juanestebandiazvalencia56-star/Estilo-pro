@@ -467,5 +467,53 @@ setInterval(()=>{
   }
 },700);
   </script>
+  <script>
+// Suscripción por negocio: mensual, 6 meses, 12 meses
+const PRECIO_MES=30000;
+const PRECIO_6_MESES=150000;
+const PRECIO_12_MESES=270000;
+async function renovarSuscripcion(id,dias,plan,precio){
+  if(!confirm('¿Renovar '+plan+' por $'+precio.toLocaleString('es-CO')+'?'))return;
+  const {data:n}=await db.from('negocios').select('*').eq('id',id).single();
+  let base=new Date();
+  if(n.suscripcion_hasta && new Date(n.suscripcion_hasta)>base)base=new Date(n.suscripcion_hasta);
+  base.setDate(base.getDate()+dias);
+  const hasta=base.toISOString().slice(0,10);
+  const {error}=await db.from('negocios').update({
+    suscripcion_hasta:hasta,plan:plan,ultimo_pago:precio,activo:true}).eq('id',id);
+  if(error){alert('Error: '+error.message);return;}
+  alert('Suscripción renovada hasta el '+hasta);
+  mostrarPanel(); cargarNegocios();
+}
+async function pintarSuscripciones(){
+  const botones=[...document.querySelectorAll('#panelNegocio button')]
+    .filter(b=>(b.getAttribute('onclick')||'').includes('cambiarActivo')&&!b.dataset.conSuscripcion);
+  if(!botones.length)return;
+  const {data}=await db.from('negocios').select('*');
+  botones.forEach(b=>{
+    b.dataset.conSuscripcion='1';
+    const id=(b.getAttribute('onclick')||'').split("'")[1];
+    const n=(data||[]).find(x=>x.id===id);
+    if(!n)return;
+    let estado='Sin suscripción';
+    if(n.suscripcion_hasta){
+      const dias=Math.ceil((new Date(n.suscripcion_hasta)-new Date())/86400000);
+      estado=dias>=0?'Vence el '+n.suscripcion_hasta+' (faltan '+dias+' días)':'<b style="color:red">Venció el '+n.suscripcion_hasta+'</b>';
+      if(n.plan)estado+=' - Plan: '+n.plan;
+    }
+    const div=document.createElement('div');
+    div.innerHTML='<p>'+estado+'</p>'+
+    '<button style="margin:4px;padding:10px;border:0;border-radius:8px;background:#16a34a;color:#fff">1 mes $'+PRECIO_MES.toLocaleString('es-CO')+'</button>'+
+    '<button style="margin:4px;padding:10px;border:0;border-radius:8px;background:#2563eb;color:#fff">6 meses $'+PRECIO_6_MESES.toLocaleString('es-CO')+'</button>'+
+    '<button style="margin:4px;padding:10px;border:0;border-radius:8px;background:#7c3aed;color:#fff">12 meses $'+PRECIO_12_MESES.toLocaleString('es-CO')+'</button>';
+    const bs=div.querySelectorAll('button');
+    bs[0].onclick=()=>renovarSuscripcion(id,30,'Mensual',PRECIO_MES);
+    bs[1].onclick=()=>renovarSuscripcion(id,180,'6 meses',PRECIO_6_MESES);
+    bs[2].onclick=()=>renovarSuscripcion(id,365,'12 meses',PRECIO_12_MESES);
+    b.parentElement.appendChild(div);
+  });
+}
+setInterval(pintarSuscripciones,700);
+    </script>
 </body>
 </html>
