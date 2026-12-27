@@ -249,7 +249,7 @@ const {error:e2}=await db.from('negocios').insert({nombre:nombre,tipo:document.g
 if(e2){alert('Cuenta creada, pero error en negocio: '+e2.message);return;}
 alert('Negocio registrado: '+nombre); mostrarPanel(); cargarNegocios();
 }
-  async function mostrarPanel(){
+  async function mostrarPanel(){abrirAuth();
 const caja=document.getElementById('panelNegocio');
 document.getElementById('authForm').style.display='none';
 if(usuarioActual.email===SUPERADMIN){
