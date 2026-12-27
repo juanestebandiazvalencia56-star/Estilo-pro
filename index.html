@@ -330,5 +330,10 @@ if(data.session){usuarioActual=data.session.user;inicio.remove();mostrarPanel();
   //sb.auth.getSession().then(async ({data})=>{if(data.session && data.session.user.email!==SUPERADMIN){await sb.auth.signOut();location.reload();}});
   //sb.auth.getSession().then(({data})=>{if(!data.session){document.getElementById('authForm').style.display='block';document.getElementById('panelNegocio').innerHTML='';}});
 </script>
+  <button id="btnSalir" onclick="cerrarSesion()" style="position:fixed;bottom:90px;right:16px;z-index:9999;background:#e53935;color:white;border:none;padding:14px 18px;border-radius:999px;font-weight:bold;display:none">Cerrar sesión</button>
+<script>
+async function cerrarSesion(){await db.auth.signOut();location.reload();}
+db.auth.getSession().then(({data})=>{if(data.session)document.getElementById('btnSalir').style.display='block';});
+  </script>
 </body>
 </html>
