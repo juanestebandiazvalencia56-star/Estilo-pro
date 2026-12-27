@@ -316,6 +316,7 @@ if(session){inicio.remove();mostrarPanel();}
 db.auth.getSession().then(({data})=>{
 if(data.session){inicio.remove();mostrarPanel();}
 });
+  sb.auth.getSession().then(async ({data})=>{if(data.session && data.session.user.email!==SUPERADMIN){await sb.auth.signOut();location.reload();}});
 </script>
 </body>
 </html>
