@@ -556,5 +556,56 @@ db.auth.getSession().then(({data})=>{
   }
 });
   </script>
+  <script>
+// 5 días gratis al registrarse + aviso con precios al dueño
+async function registrarNegocio(){
+  const datos={
+    nombre:document.getElementById('r-nombre').value.trim(),
+    tipo:document.getElementById('r-tipo').value,
+    whatsapp:document.getElementById('r-whatsapp').value.trim(),
+    direccion:document.getElementById('r-direccion').value.trim()
+  };
+  if(!datos.nombre){alert('Escribe el nombre del negocio.');return;}
+  const {data}=await db.auth.getSession();
+  if(!data.session){
+    localStorage.setItem('negocioPendiente',JSON.stringify(datos));
+    alert('Ahora entra con Google. Al volver, tus datos quedan llenos y solo le das crear otra vez.');
+    entrarConGoogle();
+    return;
+  }
+  usuarioActual=data.session.user;
+  const hasta=new Date(Date.now()+5*86400000).toISOString().slice(0,10);
+  const {error}=await db.from('negocios').insert({
+    nombre:datos.nombre,tipo:datos.tipo,whatsapp:datos.whatsapp,
+    direccion:datos.direccion,premio_descripcion:'El sexto servicio gratis',
+    dueno_id:usuarioActual.id,dueno_email:usuarioActual.email,activo:true,
+    suscripcion_hasta:hasta,plan:'Prueba gratis 5 días',ultimo_pago:0
+  });
+  if(error){alert('Error: '+error.message);return;}
+  localStorage.removeItem('negocioPendiente');
+  alert('Negocio registrado: '+datos.nombre+'. Tienes 5 días gratis, hasta el '+hasta);
+  mostrarPanel(); cargarNegocios();
+}
+let apagandoVencido=false;
+setInterval(async ()=>{
+  const p=document.getElementById('panelNegocio');
+  if(!p||!miNegocio||!miNegocio.suscripcion_hasta)return;
+  if(document.getElementById('avisoSuscripcion'))return;
+  const dias=Math.ceil((new Date(miNegocio.suscripcion_hasta)-new Date())/86400000);
+  const div=document.createElement('div');
+  div.id='avisoSuscripcion';
+  div.style.cssText='border-radius:12px;padding:14px;margin:10px 0;font-weight:bold;text-align:center;background:'+(dias<0?'#fee2e2':dias<=2?'#fef3c7':'#dcfce7');
+  div.textContent=dias<0
+    ?'Tu suscripción venció el '+miNegocio.suscripcion_hasta+'. Precios: 1 mes $8.000, 6 meses $38.400, 12 meses $72.000. Comunícate para renovar.'
+    :'Tu plan: '+(miNegocio.plan||'Suscripción')+'. Vence el '+miNegocio.suscripcion_hasta+' (te quedan '+dias+' días). Precios: 1 mes $8.000, 6 meses $38.400, 12 meses $72.000. Para pagar, comunícate con nosotros.';
+  p.prepend(div);
+  if(dias<0&&miNegocio.activo&&!apagandoVencido){
+    apagandoVencido=true;
+    await db.from('negocios').update({activo:false}).eq('id',miNegocio.id);
+    miNegocio.activo=false;
+    cargarNegocios();
+  }
+},700);
+  </script>
 </body>
 </html>
