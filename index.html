@@ -317,6 +317,7 @@ db.auth.getSession().then(({data})=>{
 if(data.session){inicio.remove();mostrarPanel();}
 });
   sb.auth.getSession().then(async ({data})=>{if(data.session && data.session.user.email!==SUPERADMIN){await sb.auth.signOut();location.reload();}});
+  sb.auth.getSession().then(({data})=>{if(!data.session){document.getElementById('authForm').style.display='block';document.getElementById('panelNegocio').innerHTML='';}});
 </script>
 </body>
 </html>
