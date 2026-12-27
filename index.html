@@ -530,5 +530,31 @@ setInterval(()=>{
   }
 },400);
   </script>
+  <script>
+// Tema barbería: negro, azul, verde y blanco
+setInterval(()=>{
+  if(!miNegocio)return;
+  const esBarberia=(miNegocio.tipo||'').toLowerCase().includes('barber');
+  if(!esBarberia)return;
+  if(document.getElementById('temaBarberia'))return;
+  const estilo=document.createElement('style');
+  estilo.id='temaBarberia';
+  estilo.textContent=`
+    nav button.activo{background:linear-gradient(135deg,#0f172a,#1d4ed8)!important;color:#fff!important}
+    #vista-sellos h2{color:#0f172a!important}
+    #vista-sellos .card{border:2px solid #1d4ed8!important}
+    #vista-sellos button{background:linear-gradient(135deg,#16a34a,#1d4ed8)!important;color:#fff!important}
+    #vista-sellos input{border-color:#94a3b8!important}
+    #authBox button{background:linear-gradient(135deg,#0f172a,#1d4ed8)!important}
+    #authBox .btnVerde{background:linear-gradient(135deg,#16a34a,#15803d)!important}
+    #authBox .btnRojo{background:#dc2626!important}
+    #authBox .btnAzul{background:linear-gradient(135deg,#2563eb,#1d4ed8)!important}
+    #authBox .btnNegro{background:#0f172a!important}
+    #authBox h3,#authBox h4{color:#0f172a!important}
+    #authBox .card{border:1.5px solid #cbd5e1!important}
+  `;
+  document.head.appendChild(estilo);
+},500);
+  </script>
 </body>
 </html>
