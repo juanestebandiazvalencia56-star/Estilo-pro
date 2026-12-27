@@ -264,11 +264,14 @@ const {data}=await db.from('negocios').select('*').eq('dueno_id',usuarioActual.i
 miNegocio=data;
 if(!miNegocio){caja.innerHTML='<p>Tu cuenta no tiene negocio todavía.</p>';return;}
 if(!miNegocio.activo){caja.innerHTML='<h3>'+miNegocio.nombre+'</h3><p style="color:red"><b>Negocio suspendido.</b> Comunícate para activar tu mensualidad.</p>';return;}
+    const {data:categorias}=await db.from('categorias').select('*').eq('negocio_id',miNegocio.id);
 const {data:servs}=await db.from('servicios').select('*').eq('negocio_id',miNegocio.id);
 const {data:citas}=await db.from('citas').select('*').eq('negocio_id',miNegocio.id).order('fecha',{ascending:false});
 caja.innerHTML='<h3>'+miNegocio.nombre+' ('+miNegocio.tipo+')</h3>'+
+  '<h4>Mis categorías</h4>'+(categorias||[]).map(c=>'<p>'+c.nombre+' <button onclick="borrarCategoriaPanel(\''+c.id+'\')">Borrar</button></p>').join('')+'<input id="p-categoria" placeholder="Categoría nueva" style="width:100%;padding:12px;margin:6px 0"><button onclick="agregarCategoriaPanel()" style="width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:10px">Agregar categoría</button>'+
 '<h4>Mis servicios</h4>'+(servs||[]).map(s=>'<p>'+s.nombre+' - $'+s.precio+' <button onclick="borrarServicioPanel(\''+s.id+'\')">Borrar</button></p>').join('')+
 '<input id="p-servicio" placeholder="Servicio nuevo" style="width:100%;padding:12px;margin:6px 0">'+
+  '<select id="p-serv-categoria" style="width:100%;padding:12px;margin:6px 0"><option value="">Sin categoría</option>'+(categorias||[]).map(c=>'<option value="'+c.id+'">'+c.nombre+'</option>').join('')+'</select>'+
 '<input id="p-precio" type="number" placeholder="Precio" style="width:100%;padding:12px;margin:6px 0">'+
 '<button onclick="agregarServicioPanel()" style="width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:10px">Agregar servicio</button>'+
 '<h4>Mis profesionales</h4>'+
@@ -285,13 +288,15 @@ async function agregarServicioPanel(){
 const nombre=document.getElementById('p-servicio').value.trim();
 const precio=Number(document.getElementById('p-precio').value)||0;
 if(!nombre){alert('Escribe el servicio.');return;}
-const {error}=await db.from('servicios').insert({negocio_id:miNegocio.id,nombre:nombre,precio:precio,duracion_minutos:45});
+const {error}=await db.from('servicios').insert({negocio_id:miNegocio.id,nombre:nombre,precio:precio,duracion_minutos:45,categoria_id:document.getElementById('p-serv-categoria').value||null});
 if(error){alert('Error: '+error.message);return;}
 mostrarPanel();
 }
 async function borrarServicioPanel(id){
 await db.from('servicios').delete().eq('id',id); mostrarPanel();
 }
+  async function agregarCategoriaPanel(){const nombre=document.getElementById('p-categoria').value.trim(); if(!nombre){alert('Escribe la categoría');return;} const {error}=await db.from('categorias').insert({negocio_id:miNegocio.id,nombre:nombre}); if(error){alert('Error: '+error.message);return;} mostrarPanel();}
+async function borrarCategoriaPanel(id){await db.from('categorias').delete().eq('id',id); mostrarPanel();}
 async function agregarProPanel(){
 const nombre=document.getElementById('p-pro').value.trim();
 if(!nombre){alert('Escribe el nombre.');return;}
