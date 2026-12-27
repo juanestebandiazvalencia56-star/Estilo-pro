@@ -311,13 +311,13 @@ const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirect
 if(error)alert('Google todavía no está activado: '+error.message);
 }
   db.auth.onAuthStateChange((event,session)=>{
-if(session){inicio.remove();mostrarPanel();}
+if(session){usuarioActual=session.user;inicio.remove();mostrarPanel();}
 });
 db.auth.getSession().then(({data})=>{
-if(data.session){inicio.remove();mostrarPanel();}
+if(data.session){usuarioActual=data.session.user;inicio.remove();mostrarPanel();}
 });
-  sb.auth.getSession().then(async ({data})=>{if(data.session && data.session.user.email!==SUPERADMIN){await sb.auth.signOut();location.reload();}});
-  sb.auth.getSession().then(({data})=>{if(!data.session){document.getElementById('authForm').style.display='block';document.getElementById('panelNegocio').innerHTML='';}});
+  //sb.auth.getSession().then(async ({data})=>{if(data.session && data.session.user.email!==SUPERADMIN){await sb.auth.signOut();location.reload();}});
+  //sb.auth.getSession().then(({data})=>{if(!data.session){document.getElementById('authForm').style.display='block';document.getElementById('panelNegocio').innerHTML='';}});
 </script>
 </body>
 </html>
