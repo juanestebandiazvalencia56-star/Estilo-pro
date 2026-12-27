@@ -515,5 +515,20 @@ function mostrar(v,btn){
   }
 }
   </script>
+  <script>
+// El dueño no ve la lista de todos los negocios, solo superadmin y clientes
+setInterval(()=>{
+  if(!usuarioActual)return;
+  const esSuper=usuarioActual.email.toLowerCase()===SUPERADMIN;
+  if(esSuper)return;
+  const botones=document.querySelectorAll('nav button');
+  if(botones[0])botones[0].style.display='none';
+  const soy=document.getElementById('btnSoyNegocio');
+  if(soy)soy.style.display='none';
+  if(!new URLSearchParams(location.search).get('negocio')){
+    document.getElementById('vista-negocios').classList.add('oculto');
+  }
+},400);
+  </script>
 </body>
 </html>
