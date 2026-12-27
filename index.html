@@ -310,6 +310,12 @@ async function entrarConGoogle(){
 const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
 if(error)alert('Google todavía no está activado: '+error.message);
 }
+  db.auth.onAuthStateChange((event,session)=>{
+if(session){inicio.remove();mostrarPanel();}
+});
+db.auth.getSession().then(({data})=>{
+if(data.session){inicio.remove();mostrarPanel();}
+});
 </script>
 </body>
 </html>
