@@ -409,5 +409,63 @@ setInterval(()=>{
   });
 },600);
   </script>
+  <script>
+// Sección de promociones en el panel del negocio
+async function cargarZonaPromos(){
+  const zona=document.getElementById('zonaPromos');
+  if(!zona||!miNegocio)return;
+  const {data:servs}=await db.from('servicios').select('*').eq('negocio_id',miNegocio.id);
+  const {data:promos}=await db.from('promociones').select('*').eq('negocio_id',miNegocio.id);
+  const {data:clientes}=await db.from('clientes').select('*').eq('negocio_id',miNegocio.id);
+  zona.innerHTML='<h4>🎁 Hacer promoción</h4>'+
+  '<p>Marca los servicios que quieres juntar:</p>'+
+  (servs||[]).map(s=>'<label style="display:block;padding:8px"><input type="checkbox" class="promo-serv" data-nombre="'+s.nombre+'" data-precio="'+s.precio+'" onchange="sumarPromo()"> '+s.nombre+' - $'+Number(s.precio).toLocaleString('es-CO')+'</label>').join('')+
+  '<p id="promo-suma"><b>Precio normal: $0</b></p>'+
+  '<input id="promo-nombre" placeholder="Nombre de la promoción, ej: Combo corte y barba" style="width:100%;padding:12px;margin:6px 0">'+
+  '<input id="promo-precio" type="number" placeholder="Precio con descuento, ej: 25000" style="width:100%;padding:12px;margin:6px 0" oninput="sumarPromo()">'+
+  '<p id="promo-descuento"></p>'+
+  '<button onclick="guardarPromo()" style="width:100%;padding:12px;background:#16a34a;color:#fff;border:0;border-radius:10px">Guardar promoción</button>'+
+  '<h4>Mis promociones</h4>'+
+  ((promos||[]).map(p=>'<div style="border:1px solid #ddd;border-radius:10px;padding:12px;margin:8px 0"><b>'+p.nombre+'</b><br>'+(p.servicios||'')+'<br>Antes $'+Number(p.precio_original).toLocaleString('es-CO')+' - <b>Ahora $'+Number(p.precio_promo).toLocaleString('es-CO')+'</b><br><button onclick="borrarPromo(\''+p.id+'\')" style="margin-top:8px;padding:8px;border:0;border-radius:8px;background:#dc2626;color:#fff">Borrar</button>'+
+  '<p><b>Enviar a mis clientes:</b></p>'+
+  ((clientes||[]).map(c=>'<a href="https://wa.me/57'+c.telefono+'?text='+encodeURIComponent('Hola '+c.nombre+', en '+miNegocio.nombre+' tenemos esta promoción: '+p.nombre+' ('+(p.servicios||'')+') por solo $'+Number(p.precio_promo).toLocaleString('es-CO')+'. ¡Te esperamos!')+'" target="_blank"><button style="margin:4px;padding:8px;border:0;border-radius:8px;background:#25D366;color:#fff">WhatsApp a '+c.nombre+'</button></a>').join('')||'<p>Todavía no tienes clientes guardados.</p>')+
+  '</div>').join('')||'<p>Todavía no tienes promociones.</p>');
+}
+function sumarPromo(){
+  let total=0;
+  document.querySelectorAll('.promo-serv:checked').forEach(c=>total+=Number(c.dataset.precio));
+  document.getElementById('promo-suma').innerHTML='<b>Precio normal: $'+total.toLocaleString('es-CO')+'</b>';
+  const precio=Number(document.getElementById('promo-precio').value)||0;
+  document.getElementById('promo-descuento').textContent=
+    (total&&precio&&precio<total)?'Descuento: '+Math.round((1-precio/total)*100)+'% menos':'';
+  return total;
+}
+async function guardarPromo(){
+  const marcados=[...document.querySelectorAll('.promo-serv:checked')];
+  const nombre=document.getElementById('promo-nombre').value.trim();
+  const precio=Number(document.getElementById('promo-precio').value)||0;
+  if(!marcados.length){alert('Marca al menos un servicio.');return;}
+  if(!nombre||!precio){alert('Escribe nombre y precio con descuento.');return;}
+  const {error}=await db.from('promociones').insert({
+    negocio_id:miNegocio.id,nombre:nombre,
+    servicios:marcados.map(c=>c.dataset.nombre).join(' + '),
+    precio_original:sumarPromo(),precio_promo:precio,activa:true});
+  if(error){alert('Error: '+error.message);return;}
+  alert('Promoción guardada: '+nombre);
+  cargarZonaPromos();
+}
+async function borrarPromo(id){
+  if(!confirm('¿Borrar esta promoción?'))return;
+  await db.from('promociones').delete().eq('id',id);
+  cargarZonaPromos();
+}
+setInterval(()=>{
+  const p=document.getElementById('panelNegocio');
+  if(p&&miNegocio&&!document.getElementById('zonaPromos')&&p.textContent.includes('Mis servicios')){
+    const div=document.createElement('div');div.id='zonaPromos';p.appendChild(div);
+    cargarZonaPromos();
+  }
+},700);
+  </script>
 </body>
 </html>
