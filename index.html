@@ -319,7 +319,7 @@ function entrarCliente(){inicio.remove();}
 function entrarNegocioInicio(){inicio.remove();abrirPanel();}
 async function entrarConGoogle(){
 const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
-if(error)alert('Google todavía no está activado: '+error.message);
+if(error)alert('Google todavía no está activado: '+error.message);if(error)alert('Google todavía no está activado.'+error.message);
 }
   db.auth.onAuthStateChange((event,session)=>{
 if(session){usuarioActual=session.user;inicio.remove();mostrarPanel();}
