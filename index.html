@@ -293,6 +293,23 @@ const {error}=await db.from('profesionales').insert({negocio_id:miNegocio.id,nom
 if(error){alert('Error: '+error.message);return;}
 alert('Profesional agregado: '+nombre); mostrarPanel();
 }
+  const inicio=document.createElement('div');
+inicio.id='pantallaInicio';
+inicio.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:linear-gradient(160deg,rgba(88,28,135,.95),rgba(190,24,93,.92),rgba(234,88,12,.9)),url(https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200) center/cover';
+inicio.innerHTML=
+'<div style="font-size:64px">✂️</div>'+
+'<h1 style="color:#facc15;margin:6px 0">Estilo Pro</h1>'+
+'<p style="color:#fff;margin:0 0 28px">Barberías y salones de Aranzazu</p>'+
+'<button onclick="entrarConGoogle()" style="width:100%;max-width:340px;background:#fff;color:#111;padding:16px;font-size:16px">Entrar con Google</button>'+
+'<button onclick="entrarNegocioInicio()" style="width:100%;max-width:340px;background:#111;color:#fff;padding:16px;font-size:16px;margin-top:12px">Tengo negocio / Registrar mi barbería</button>'+
+'<button onclick="entrarCliente()" style="width:100%;max-width:340px;background:transparent;color:#fff;padding:16px;font-size:16px;margin-top:12px;border:2px solid #fff !important">Soy cliente, quiero reservar</button>';
+document.body.appendChild(inicio);
+function entrarCliente(){inicio.remove();}
+function entrarNegocioInicio(){inicio.remove();abrirPanel();}
+async function entrarConGoogle(){
+const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
+if(error)alert('Google todavía no está activado: '+error.message);
+}
 </script>
 </body>
 </html>
