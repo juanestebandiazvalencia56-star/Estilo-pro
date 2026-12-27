@@ -316,7 +316,7 @@ inicio.innerHTML=
 '<button onclick="entrarCliente()" style="width:100%;max-width:340px;background:transparent;color:#fff;padding:16px;font-size:16px;margin-top:12px;border:2px solid #fff !important">Soy cliente, quiero reservar</button>';
 document.body.appendChild(inicio);
 function entrarCliente(){inicio.remove();}
-function entrarNegocioInicio(){inicio.remove();abrirPanel();}
+function entrarNegocioInicio(){inicio.remove();abrirAuth();}
 async function entrarConGoogle(){
 const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
 if(error)alert('Google todavía no está activado: '+error.message);if(error)alert('Google todavía no está activado.'+error.message);
