@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estilo Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:system-ui,sans-serif;background:#111;color:#fff;margin:0;padding:16px 16px 90px}
+h1{color:#f5c518} .card{background:#1e1e1e;border-radius:16px;padding:16px;margin:12px 0}
+button{background:#f5c518;color:#111;border:0;border-radius:12px;padding:14px;font-weight:700;width:100%;margin:8px 0;font-size:16px}
+input,select{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #444;background:#222;color:#fff;box-sizing:border-box;font-size:16px}
+.precio{color:#f5c518;font-weight:700} .barra{background:#333;height:18px;border-radius:10px;overflow:hidden}
+.relleno{background:#f5c518;height:100%} nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex}
+nav button{flex:1;border-radius:0;margin:0;background:#000;color:#fff} nav button.activo{color:#f5c518}
+.oculto{display:none} small{color:#aaa}
+</style>
+</head>
+<body>
+<h1>✂️ Estilo Pro</h1>
+
+<section id="vista-negocios">
+<p>Escoge un negocio y reserva tu cita.</p>
+<div id="negocios">Cargando...</div>
+<div id="detalle"></div>
+</section>
+
+<section id="vista-sellos" class="oculto">
+<h2>Mis sellos</h2>
+<p>Escribe tu celular y mira cuántos llevas.</p>
+<input id="tel-sellos" type="tel" maxlength="10" placeholder="Tu celular de 10 dígitos">
+<button onclick="verSellos()">Ver mis sellos</button>
+<div id="resultado-sellos"></div>
+</section>
+
+<section id="vista-panel" class="oculto">
+<h2>Panel del negocio</h2>
+<div id="citas">Cargando citas...</div>
+<div class="card">
+<h3>Agregar servicio</h3>
+<input id="nuevo-servicio" placeholder="Nombre, ej: Uñas acrílicas">
+<input id="nuevo-precio" type="number" placeholder="Precio, ej: 40000">
+<button onclick="agregarServicio()">Guardar servicio</button>
+</div>
+<div class="card">
+<h3>Agregar profesional</h3>
+<input id="nuevo-pro" placeholder="Nombre">
+<input id="nueva-esp" placeholder="Especialidad, ej: Manicurista">
+<button onclick="agregarPro()">Guardar profesional</button>
+</div>
+</section>
+
+<nav>
+<button class="activo" onclick="mostrar('negocios',this)">Negocios</button>
+<button onclick="mostrar('sellos',this)">Mis sellos</button>
+<button onclick="mostrar('panel',this);cargarCitas()">Panel</button>
+</nav>
+
+<script>
+const db = supabase.createClient(
+'https://znussavevpfdufsfflhh.supabase.co',
+'sb_publishable_IM1ag2wRzXqLG9asn7ur2w_ecrNudZg'
+);
+let negocioActual=null, servicios=[], profesionales=[];
+const pesos=n=>'$'+Number(n).toLocaleString('es-CO');
+
+function mostrar(v,btn){
+['negocios','sellos','panel'].forEach(x=>document.getElementById('vista-'+x).classList.toggle('oculto',x!==v));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('activo'));
+btn.classList.add('activo');
+}
+
+async function cargarNegocios(){
+const {data,error}=await db.from('negocios').select('*').eq('activo',true);
+const caja=document.getElementById('negocios');
+if(error){caja.innerHTML='Error: '+error.message;return;}
+if(!data.length){caja.innerHTML='Todavía no hay negocios.';return;}
+caja.innerHTML=data.map(n=>`
+<div class="card"><h3>${n.nombre}</h3>
+<p>${n.tipo||''}<br><small>${n.direccion||''}</small></p>
+<p>🎁 ${n.premio_descripcion||''} cada ${n.sellos_para_premio||5} visitas</p>
+<button onclick='abrirNegocio(${JSON.stringify(n)})'>Ver servicios y reservar</button></div>`).join('');
+}
+
+async function abrirNegocio(n){
+negocioActual=n;
+const s=await db.from('servicios').select('*').eq('negocio_id',n.id).eq('activo',true);
+const p=await db.from('profesionales').select('*').eq('negocio_id',n.id).eq('activo',true);
+servicios=s.data||[]; profesionales=p.data||[];
+document.getElementById('detalle').innerHTML=`
+<div class="card"><h2>${n.nombre}</h2>
+${servicios.map(x=>`<p>${x.nombre} <span class="precio">${pesos(x.precio)}</span> <small>${x.duracion_minutos} min</small></p>`).join('')||'<p>Sin servicios todavía.</p>'}
+<h3>Reservar cita</h3>
+<select id="servicio">${servicios.map(x=>`<option value="${x.id}">${x.nombre} - ${pesos(x.precio)}</option>`).join('')}</select>
+<select id="profesional">${profesionales.map(x=>`<option value="${x.id}">${x.nombre} (${x.especialidad||''})</option>`).join('')}</select>
+<input id="fecha" type="date"><input id="hora" type="time">
+<input id="nombre" placeholder="Tu nombre">
+<input id="telefono" type="tel" maxlength="10" placeholder="Tu celular de 10 dígitos">
+<button onclick="reservar()">Confirmar cita</button>
+<div id="msg"></div></div>`;
+document.getElementById('detalle').scrollIntoView({behavior:'smooth'});
+}
+
+async function asegurarCliente(nombre,telefono){
+let {data}=await db.from('clientes').select('*').eq('negocio_id',negocioActual.id).eq('telefono',telefono).maybeSingle();
+if(data) return data;
+const r=await db.from('clientes').insert({negocio_id:negocioActual.id,nombre,telefono}).select().single();
+return r.data;
+}
+
+async function reservar(){
+const nombre=document.getElementById('nombre').value.trim();
+const telefono=document.getElementById('telefono').value.replace(/\D/g,'');
+const fecha=document.getElementById('fecha').value;
+const hora=document.getElementById('hora').value;
+const servicioId=document.getElementById('servicio').value;
+const proId=document.getElementById('profesional').value;
+if(!nombre||telefono.length!==10||!fecha||!hora){alert('Completa todo. El celular debe tener 10 dígitos.');return;}
+await asegurarCliente(nombre,telefono);
+const {error}=await db.from('citas').insert({negocio_id:negocioActual.id,servicio_id:servicioId,profesional_id:proId||null,cliente_nombre:nombre,cliente_telefono:telefono,fecha,hora});
+if(error){alert('Error: '+error.message);return;}
+const serv=servicios.find(x=>x.id===servicioId);
+const texto=encodeURIComponent(`Hola ${negocioActual.nombre}, soy ${nombre}. Reservé ${serv?serv.nombre:''} el ${fecha} a las ${hora}.`);
+document.getElementById('msg').innerHTML=`<p>✅ Cita guardada.</p><a href="https://wa.me/57${negocioActual.whatsapp}?text=${texto}" target="_blank"><button>Enviar por WhatsApp</button></a>`;
+}
+
+async function verSellos(){
+const tel=document.getElementById('tel-sellos').value.replace(/\D/g,'');
+const caja=document.getElementById('resultado-sellos');
+if(tel.length!==10){caja.innerHTML='Escribe tu celular de 10 dígitos.';return;}
+const {data:clientes}=await db.from('clientes').select('*,negocios(nombre,sellos_para_premio,premio_descripcion)').eq('telefono',tel);
+if(!clientes||!clientes.length){caja.innerHTML='<div class="card">Todavía no tienes sellos. Reserva tu primera cita.</div>';return;}
+let html='';
+for(const c of clientes){
+const {count}=await db.from('visitas').select('*',{count:'exact',head:true}).eq('cliente_id',c.id);
+const meta=c.negocios.sellos_para_premio||5;
+const llevo=(count||0)%meta;
+html+=`<div class="card"><h3>${c.negocios.nombre}</h3>
+<p>Llevas <b>${llevo} de ${meta}</b> sellos</p>
+<div class="barra"><div class="relleno" style="width:${llevo/meta*100}%"></div></div>
+<p>🎁 Premio: ${c.negocios.premio_descripcion||''}</p>
+<p><small>Visitas totales: ${count||0}</small></p></div>`;
+}
+caja.innerHTML=html;
+}
+
+async function cargarCitas(){
+const {data,error}=await db.from('citas').select('*,servicios(nombre),negocios(nombre)').order('fecha').order('hora');
+const caja=document.getElementById('citas');
+if(error){caja.innerHTML='Error: '+error.message;return;}
+if(!data.length){caja.innerHTML='No hay citas todavía.';return;}
+caja.innerHTML=data.map(c=>`<div class="card">
+<b>${c.cliente_nombre}</b> - ${c.cliente_telefono}<br>
+${c.servicios?c.servicios.nombre:''} en ${c.negocios?c.negocios.nombre:''}<br>
+📅 ${c.fecha} a las ${c.hora}<br>Estado: <b>${c.estado}</b>
+${c.estado==='pendiente'?`<button onclick='atender(${JSON.stringify(c)})'>Atendida, sumar sello</button>`:''}
+</div>`).join('');
+}
+
+async function atender(cita){
+negocioActual={id:cita.negocio_id};
+const cliente=await asegurarCliente(cita.cliente_nombre,cita.cliente_telefono);
+await db.from('visitas').insert({negocio_id:cita.negocio_id,cliente_id:cliente.id,servicio_id:cita.servicio_id});
+await db.from('citas').update({estado:'atendida'}).eq('id',cita.id);
+alert('Sello sumado a '+cita.cliente_nombre);
+cargarCitas();
+}
+
+async function primerNegocio(){
+if(negocioActual) return negocioActual;
+const {data}=await db.from('negocios').select('*').limit(1).single();
+negocioActual=data; return data;
+}
+async function agregarServicio(){
+const n=await primerNegocio();
+const nombre=document.getElementById('nuevo-servicio').value.trim();
+const precio=Number(document.getElementById('nuevo-precio').value);
+if(!nombre||!precio){alert('Escribe nombre y precio.');return;}
+const {error}=await db.from('servicios').insert({negocio_id:n.id,nombre,precio});
+alert(error?'Error: '+error.message:'Servicio guardado');
+cargarNegocios();
+}
+async function agregarPro(){
+const n=await primerNegocio();
+const nombre=document.getElementById('nuevo-pro').value.trim();
+const especialidad=document.getElementById('nueva-esp').value.trim();
+if(!nombre){alert('Escribe el nombre.');return;}
+const {error}=await db.from('profesionales').insert({negocio_id:n.id,nombre,especialidad});
+alert(error?'Error: '+error.message:'Profesional guardado');
+}
+
+cargarNegocios();
+</script>
+</body>
+</html>
