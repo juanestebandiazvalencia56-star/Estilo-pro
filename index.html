@@ -428,5 +428,77 @@ async function cargarFidelizacion(){
       ((c.premios_reclamados||0)?' - Premios reclamados: '+c.premios_reclamados:'')+'</p>'+
       (sellos>=meta
         ?'
+       <script>
+// Enlace y QR propio de cada negocio
+function enlaceNegocio(id){
+  return location.origin+location.pathname+'?negocio='+id;
+}
+async function compartirNegocio(id,nombre){
+  const enlace=enlaceNegocio(id);
+  const texto='Reserva tu cita en '+nombre+' y junta tus sellos para ganar tu premio: '+enlace;
+  if(navigator.share){
+    try{await navigator.share({title:nombre,text:texto,url:enlace});return;}catch(e){}
+  }
+  window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank');
+}
+async function copiarEnlace(id){
+  try{
+    await navigator.clipboard.writeText(enlaceNegocio(id));
+    alert('Enlace copiado. Pégalo donde quieras compartirlo.');
+  }catch(e){prompt('Copia tu enlace:',enlaceNegocio(id));}
+}
+// Si el cliente entra por QR o enlace, abrir directo su negocio
+(async ()=>{
+  const id=new URLSearchParams(location.search).get('negocio');
+  if(!id)return;
+  const {data:n}=await db.from('negocios').select('*').eq('id',id).maybeSingle();
+  if(!n)return;
+  entrarCliente();
+  document.getElementById('negocios').style.display='none';
+  abrirNegocio(n);
+})();
+// Zona para compartir en el panel del dueño
+function pintarCompartir(){
+  const zona=document.getElementById('zonaCompartir');
+  if(!zona||!miNegocio)return;
+  const enlace=enlaceNegocio(miNegocio.id);
+  const qr='https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data='+encodeURIComponent(enlace);
+  zona.innerHTML='<h4>📲 Compartir mi negocio</h4>'+
+  '<div class="card" style="text-align:center">'+
+  '<p style="text-align:center">Este es tu código QR. Imprímelo y pégalo en tu negocio, o compártelo por WhatsApp. Tu cliente lo escanea y entra directo a reservar contigo.</p>'+
+  '<img src="'+qr+'" alt="QR de mi negocio" style="width:220px;height:220px;border-radius:16px">'+
+  '<p style="text-align:center"><b>'+miNegocio.nombre+'</b><br><small>Escanea y reserva tu cita</small></p>'+
+  '<input readonly value="'+enlace+'" onclick="this.select()">'+
+  '<button onclick="compartirNegocio(\''+miNegocio.id+'\',\''+miNegocio.nombre.replace(/'/g,"\\'")+'\')">📲 Compartir a mis clientes</button>'+
+  '<a href="https://wa.me/?text='+encodeURIComponent('Reserva tu cita en '+miNegocio.nombre+' y junta tus sellos para ganar tu premio: '+enlace)+'" target="_blank"><button class="btnVerde">Enviar por WhatsApp</button></a>'+
+  '<button class="btnMini btnAzul" onclick="copiarEnlace(\''+miNegocio.id+'\')">Copiar enlace</button> '+
+  '<a href="'+qr+'" download="qr-'+miNegocio.nombre+'.png" target="_blank"><button class="btnMini btnNegro">Descargar QR</button></a>'+
+  '</div>';
+}
+setInterval(()=>{
+  const p=document.getElementById('panelNegocio');
+  if(p&&miNegocio&&miNegocio.activo&&!document.getElementById('zonaCompartir')){
+    const div=document.createElement('div');
+    div.id='zonaCompartir';
+    p.prepend(div);
+    pintarCompartir();
+  }
+  // Botón compartir en cada negocio de la lista
+  document.querySelectorAll('#negocios .card button').forEach(b=>{
+    const oc=b.getAttribute('onclick')||'';
+    if(oc.includes('abrirNegocio')&&!b.dataset.conCompartir){
+      b.dataset.conCompartir='1';
+      try{
+        const n=JSON.parse(oc.slice(oc.indexOf('{'),oc.lastIndexOf('}')+1));
+        const btn=document.createElement('button');
+        btn.textContent='📲 Compartir este negocio';
+        btn.className='btnMini btnAzul';
+        btn.onclick=()=>compartirNegocio(n.id,n.nombre);
+        b.after(btn);
+      }catch(e){}
+    }
+  });
+},700);
+</script>
 </body>
 </html>
