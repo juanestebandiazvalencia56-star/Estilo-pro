@@ -190,6 +190,93 @@ alert(error?'Error: '+error.message:'Profesional guardado');
 }
 
 cargarNegocios();
+  const SUPERADMIN='juanestebandiazvalencia56@gmail.com';
+let usuarioActual=null, miNegocio=null;
+document.body.insertAdjacentHTML('beforeend',
+'<button onclick="abrirAuth()" style="position:fixed;bottom:16px;right:16px;z-index:99;background:#111;color:#fff;border:0;border-radius:24px;padding:12px 18px;font-weight:bold">Soy negocio</button>'+
+'<div id="authBox" style="display:none;position:fixed;inset:0;background:#fff;z-index:100;overflow:auto;padding:20px">'+
+'<button onclick="cerrarAuth()" style="float:right">Cerrar</button><h2>Panel del negocio</h2>'+
+'<div id="authForm"><input id="a-correo" placeholder="Correo" style="width:100%;padding:12px;margin:6px 0">'+
+'<input id="a-clave" type="password" placeholder="Clave" style="width:100%;padding:12px;margin:6px 0">'+
+'<button onclick="entrar()" style="width:100%;padding:14px;background:#111;color:#fff;border:0;border-radius:10px">Entrar</button>'+
+'<h3>Registrar mi negocio</h3>'+
+'<input id="r-nombre" placeholder="Nombre del negocio" style="width:100%;padding:12px;margin:6px 0">'+
+'<select id="r-tipo" style="width:100%;padding:12px;margin:6px 0"><option>Barbería</option><option>Uñas</option><option>Cejas y pestañas</option><option>Spa</option><option>Estilista</option><option>Otro</option></select>'+
+'<input id="r-whatsapp" placeholder="WhatsApp" style="width:100%;padding:12px;margin:6px 0">'+
+'<input id="r-direccion" placeholder="Dirección" style="width:100%;padding:12px;margin:6px 0">'+
+'<button onclick="registrarNegocio()" style="width:100%;padding:14px;background:#16a34a;color:#fff;border:0;border-radius:10px">Crear mi cuenta y mi negocio</button></div>'+
+'<div id="panelNegocio"></div></div>');
+function abrirAuth(){document.getElementById('authBox').style.display='block';}
+function cerrarAuth(){document.getElementById('authBox').style.display='none';}
+async function entrar(){
+const correo=document.getElementById('a-correo').value.trim();
+const clave=document.getElementById('a-clave').value;
+const {data,error}=await db.auth.signInWithPassword({email:correo,password:clave});
+if(error){alert('Error: '+error.message);return;}
+usuarioActual=data.user; mostrarPanel();
+}
+async function registrarNegocio(){
+const correo=document.getElementById('a-correo').value.trim();
+const clave=document.getElementById('a-clave').value;
+const nombre=document.getElementById('r-nombre').value.trim();
+if(!correo||!clave||!nombre){alert('Escribe correo, clave y nombre del negocio.');return;}
+const {data,error}=await db.auth.signUp({email:correo,password:clave});
+if(error){alert('Error: '+error.message);return;}
+usuarioActual=data.user;
+const {error:e2}=await db.from('negocios').insert({nombre:nombre,tipo:document.getElementById('r-tipo').value,whatsapp:document.getElementById('r-whatsapp').value.trim(),direccion:document.getElementById('r-direccion').value.trim(),premio_descripcion:'El sexto servicio gratis',dueno_id:usuarioActual.id,activo:true});
+if(e2){alert('Cuenta creada, pero error en negocio: '+e2.message);return;}
+alert('Negocio registrado: '+nombre); mostrarPanel(); cargarNegocios();
+}
+  async function mostrarPanel(){
+const caja=document.getElementById('panelNegocio');
+document.getElementById('authForm').style.display='none';
+if(usuarioActual.email===SUPERADMIN){
+const {data}=await db.from('negocios').select('*').order('nombre');
+caja.innerHTML='<h3>Superadmin: todos los negocios</h3>'+(data||[]).map(n=>
+'<div style="border:1px solid #ddd;border-radius:10px;padding:12px;margin:8px 0"><b>'+n.nombre+'</b> ('+n.tipo+')<br>'+
+(n.activo?'Activo':'<b style="color:red">Apagado, no pagó</b>')+'<br>'+
+'<button onclick="cambiarActivo(\''+n.id+'\','+(!n.activo)+')" style="margin-top:8px;padding:10px;border:0;border-radius:8px;background:'+(n.activo?'#dc2626':'#16a34a')+';color:#fff">'+(n.activo?'Apagar negocio':'Prender negocio')+'</button></div>').join('');
+return;
+}
+const {data}=await db.from('negocios').select('*').eq('dueno_id',usuarioActual.id).maybeSingle();
+miNegocio=data;
+if(!miNegocio){caja.innerHTML='<p>Tu cuenta no tiene negocio todavía.</p>';return;}
+if(!miNegocio.activo){caja.innerHTML='<h3>'+miNegocio.nombre+'</h3><p style="color:red"><b>Negocio suspendido.</b> Comunícate para activar tu mensualidad.</p>';return;}
+const {data:servs}=await db.from('servicios').select('*').eq('negocio_id',miNegocio.id);
+const {data:citas}=await db.from('citas').select('*').eq('negocio_id',miNegocio.id).order('fecha',{ascending:false});
+caja.innerHTML='<h3>'+miNegocio.nombre+' ('+miNegocio.tipo+')</h3>'+
+'<h4>Mis servicios</h4>'+(servs||[]).map(s=>'<p>'+s.nombre+' - $'+s.precio+' <button onclick="borrarServicioPanel(\''+s.id+'\')">Borrar</button></p>').join('')+
+'<input id="p-servicio" placeholder="Servicio nuevo" style="width:100%;padding:12px;margin:6px 0">'+
+'<input id="p-precio" type="number" placeholder="Precio" style="width:100%;padding:12px;margin:6px 0">'+
+'<button onclick="agregarServicioPanel()" style="width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:10px">Agregar servicio</button>'+
+'<h4>Mis profesionales</h4>'+
+'<input id="p-pro" placeholder="Nombre del profesional" style="width:100%;padding:12px;margin:6px 0">'+
+'<button onclick="agregarProPanel()" style="width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:10px">Agregar profesional</button>'+
+'<h4>Mis citas</h4>'+(citas||[]).map(c=>'<p>'+(c.fecha||'')+' '+(c.hora||'')+' - '+(c.cliente_nombre||c.nombre||'')+' '+(c.cliente_celular||c.celular||'')+'</p>').join('');
+}
+async function cambiarActivo(id,activo){
+const {error}=await db.from('negocios').update({activo:activo}).eq('id',id);
+if(error){alert('Error: '+error.message);return;}
+mostrarPanel(); cargarNegocios();
+}
+async function agregarServicioPanel(){
+const nombre=document.getElementById('p-servicio').value.trim();
+const precio=Number(document.getElementById('p-precio').value)||0;
+if(!nombre){alert('Escribe el servicio.');return;}
+const {error}=await db.from('servicios').insert({negocio_id:miNegocio.id,nombre:nombre,precio:precio,duracion_minutos:45});
+if(error){alert('Error: '+error.message);return;}
+mostrarPanel();
+}
+async function borrarServicioPanel(id){
+await db.from('servicios').delete().eq('id',id); mostrarPanel();
+}
+async function agregarProPanel(){
+const nombre=document.getElementById('p-pro').value.trim();
+if(!nombre){alert('Escribe el nombre.');return;}
+const {error}=await db.from('profesionales').insert({negocio_id:miNegocio.id,nombre:nombre,especialidad:miNegocio.tipo});
+if(error){alert('Error: '+error.message);return;}
+alert('Profesional agregado: '+nombre); mostrarPanel();
+}
 </script>
 </body>
 </html>
