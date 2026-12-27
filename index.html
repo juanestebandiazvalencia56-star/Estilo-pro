@@ -333,8 +333,8 @@ if(data.session){usuarioActual=data.session.user;inicio.remove();mostrarPanel();
   <button id="btnSalir" onclick="cerrarSesion()" style="position:fixed;bottom:90px;right:16px;z-index:9999;background:#e53935;color:white;border:none;padding:14px 18px;border-radius:999px;font-weight:bold;display:none">Cerrar sesión</button>
 <script>
 async function cerrarSesion(){await db.auth.signOut();location.reload();}
-db.auth.getSession().then(({data})=>{if(data.session)document.getElementById('btnSalir').style.display='block';});
-  function ocultarMenuCliente(){document.querySelectorAll('*').forEach(e=>{if(e.children.length===0&&['Negocios','Mis sellos','Perfil'].includes(e.textContent.trim())){e.style.display='none';if(e.parentElement)e.parentElement.style.display='none';}});}
+  db.auth.getSession().then(({data})=>{if(data.session)document.getElementById('btnSalir').style.display='block';});
+function ocultarMenuCliente(){document.querySelectorAll('*').forEach(e=>{let t=e.textContent.trim();if(e.children.length===0&&(['Negocios','Mis sellos','Perfil'].includes(t)||t.includes('Soy negocio')||t.includes('Soy cliente')||t.includes('Pedir cita'))){e.style.display='none';if(e.parentElement)e.parentElement.style.display='none';}});}
 db.auth.getSession().then(({data})=>{if(data.session){document.getElementById('btnSalir').style.display='block';if(data.session.user.email.toLowerCase()===SUPERADMIN.toLowerCase())setInterval(ocultarMenuCliente,500);}});
 </script>
 </body>
