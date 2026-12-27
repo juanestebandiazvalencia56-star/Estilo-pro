@@ -381,5 +381,33 @@ setInterval(()=>{
   }
 },600);
   </script>
+  <script>
+// Botón eliminar negocio, solo superadmin
+async function eliminarNegocio(id){
+  if(!confirm('¿Eliminar este negocio para siempre? Se borran también sus servicios, citas y clientes.'))return;
+  if(!confirm('¿Seguro? Esto no se puede deshacer.'))return;
+  for(const tabla of ['visitas','citas','clientes','servicios','profesionales','categorias']){
+    await db.from(tabla).delete().eq('negocio_id',id);
+  }
+  const {error}=await db.from('negocios').delete().eq('id',id);
+  if(error){alert('Error: '+error.message);return;}
+  alert('Negocio eliminado');
+  mostrarPanel(); cargarNegocios();
+}
+setInterval(()=>{
+  document.querySelectorAll('#panelNegocio button').forEach(b=>{
+    const oc=b.getAttribute('onclick')||'';
+    if(oc.includes('cambiarActivo') && !b.dataset.conEliminar){
+      b.dataset.conEliminar='1';
+      const id=oc.split("'")[1];
+      const btn=document.createElement('button');
+      btn.textContent='🗑️ Eliminar negocio';
+      btn.style.cssText='margin:8px 0 0 8px;padding:10px;border:0;border-radius:8px;background:#111;color:#fff';
+      btn.onclick=()=>eliminarNegocio(id);
+      b.after(btn);
+    }
+  });
+},600);
+  </script>
 </body>
 </html>
