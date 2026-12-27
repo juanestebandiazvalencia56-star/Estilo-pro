@@ -515,5 +515,46 @@ async function pintarSuscripciones(){
 }
 setInterval(pintarSuscripciones,700);
     </script>
+  <script>
+// Guardar el negocio antes de ir a Google
+async function registrarNegocio(){
+  const datos={
+    nombre:document.getElementById('r-nombre').value.trim(),
+    tipo:document.getElementById('r-tipo').value,
+    whatsapp:document.getElementById('r-whatsapp').value.trim(),
+    direccion:document.getElementById('r-direccion').value.trim()
+  };
+  if(!datos.nombre){alert('Escribe el nombre del negocio.');return;}
+  const {data}=await db.auth.getSession();
+  if(!data.session){
+    localStorage.setItem('negocioPendiente',JSON.stringify(datos));
+    alert('Ahora entra con Google. Al volver, tus datos quedan llenos y solo le das crear otra vez.');
+    entrarConGoogle();
+    return;
+  }
+  usuarioActual=data.session.user;
+  const {error}=await db.from('negocios').insert({
+    nombre:datos.nombre,tipo:datos.tipo,whatsapp:datos.whatsapp,
+    direccion:datos.direccion,premio_descripcion:'El sexto servicio gratis',
+    dueno_id:usuarioActual.id,dueno_email:usuarioActual.email,activo:true
+  });
+  if(error){alert('Error: '+error.message);return;}
+  localStorage.removeItem('negocioPendiente');
+  alert('Negocio registrado: '+datos.nombre);
+  mostrarPanel(); cargarNegocios();
+}
+db.auth.getSession().then(({data})=>{
+  const guardado=localStorage.getItem('negocioPendiente');
+  if(data.session&&guardado){
+    const d=JSON.parse(guardado);
+    document.getElementById('r-nombre').value=d.nombre||'';
+    document.getElementById('r-tipo').value=d.tipo||'Barbería';
+    document.getElementById('r-whatsapp').value=d.whatsapp||'';
+    document.getElementById('r-direccion').value=d.direccion||'';
+    abrirAuth();
+    document.getElementById('authForm').style.display='block';
+  }
+});
+  </script>
 </body>
 </html>
