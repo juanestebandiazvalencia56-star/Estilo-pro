@@ -509,7 +509,7 @@ async function pintarSuscripciones(){
     const bs=div.querySelectorAll('button');
     bs[0].onclick=()=>renovarSuscripcion(id,30,'Mensual',PRECIO_MES);
     bs[1].onclick=()=>renovarSuscripcion(id,180,'6 meses',PRECIO_6_MESES);
-    bs[2].onclick=()=>renovarSuscripcion(id,365,'12 meses',PRECIO_12_MESES);
+    bs[2].onclick=()=>renovarSuscripcion(id,365,'12 meses',PRECIO_12_MESES);[1,2,3,4,5].forEach(d=>{const g=document.createElement('button');g.textContent='+'+d+' gratis';g.style.cssText='margin:4px;padding:10px;border:0;border-radius:8px;background:#f59e0b;color:#fff';g.onclick=()=>renovarSuscripcion(id,d,d+(d==1?' día gratis':' días gratis'),0);div.appendChild(g);});
     b.parentElement.appendChild(div);
   });
 }
