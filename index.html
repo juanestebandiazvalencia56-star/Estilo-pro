@@ -58,6 +58,12 @@ img{border-radius:16px}
 <input id="nuevo-precio" type="number" placeholder="Precio, ej: 40000">
 <button onclick="agregarServicio()">Guardar servicio</button>
 </div>
+ <div class="card">
+<h3>¿Qué ofrece tu negocio?</h3>
+<p>Marca tus opciones. Quedan guardadas en tu cuenta.</p>
+<div id="lista-cats"></div>
+<button onclick="guardarCategorias()">Guardar opciones</button>
+ </div> 
 <div class="card">
 <h3>Agregar profesional</h3>
 <input id="nuevo-pro" placeholder="Nombre">
@@ -239,7 +245,7 @@ if(!correo||!clave||!nombre){alert('Escribe correo, clave y nombre del negocio.'
 const {data,error}=await db.auth.signUp({email:correo,password:clave});
 if(error){alert('Error: '+error.message);return;}
 usuarioActual=data.user;
-const {error:e2}=await db.from('negocios').insert({nombre:nombre,tipo:document.getElementById('r-tipo').value,whatsapp:document.getElementById('r-whatsapp').value.trim(),direccion:document.getElementById('r-direccion').value.trim(),premio_descripcion:'El sexto servicio gratis',dueno_id:usuarioActual.id,activo:true});
+const {error:e2}=await db.from('negocios').insert({nombre:nombre,tipo:document.getElementById('r-tipo').value,whatsapp:document.getElementById('r-whatsapp').value.trim(),direccion:document.getElementById('r-direccion').value.trim(),premio_descripcion:'El sexto servicio gratis',dueno_id:usuarioActual.id,dueno_email:usuarioActual.email,activo:true});
 if(e2){alert('Cuenta creada, pero error en negocio: '+e2.message);return;}
 alert('Negocio registrado: '+nombre); mostrarPanel(); cargarNegocios();
 }
@@ -249,7 +255,7 @@ document.getElementById('authForm').style.display='none';
 if(usuarioActual.email===SUPERADMIN){
 const {data}=await db.from('negocios').select('*').order('nombre');
 caja.innerHTML='<h3>Superadmin: todos los negocios</h3>'+(data||[]).map(n=>
-'<div style="border:1px solid #ddd;border-radius:10px;padding:12px;margin:8px 0"><b>'+n.nombre+'</b> ('+n.tipo+')<br>'+
+'<div style="border:1px solid #ddd;border-radius:10px;padding:12px;margin:8px 0"><b>'+n.nombre+'</b> ('+n.tipo+')<br>'+(n.dueno_email||'sin correo')+'<br>'+
 (n.activo?'Activo':'<b style="color:red">Apagado, no pagó</b>')+'<br>'+
 '<button onclick="cambiarActivo(\''+n.id+'\','+(!n.activo)+')" style="margin-top:8px;padding:10px;border:0;border-radius:8px;background:'+(n.activo?'#dc2626':'#16a34a')+';color:#fff">'+(n.activo?'Apagar negocio':'Prender negocio')+'</button></div>').join('');
 return;
