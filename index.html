@@ -556,5 +556,49 @@ setInterval(()=>{
   document.head.appendChild(estilo);
 },500);
   </script>
+  <script>
+// Horas ocupadas tachadas y mensaje bonito si hay choque
+const alertaOriginal=window.alert;
+window.alert=function(msg){
+  if(String(msg).includes('citas_sin_choque')||String(msg).includes('duplicate key')){
+    msg='Ese horario ya está ocupado. Escoge otra hora.';
+  }
+  alertaOriginal(msg);
+};
+function normalizarHora(h){
+  return String(h||'').slice(0,5);
+}
+async function marcarHorasOcupadas(){
+  const fechaInput=document.querySelector('input[type="date"]');
+  if(!fechaInput||!fechaInput.value)return;
+  const selects=[...document.querySelectorAll('select')];
+  const selectHora=selects.find(s=>[...s.options].some(o=>/^\d{1,2}:\d{2}/.test(o.value||o.textContent.trim())));
+  if(!selectHora)return;
+  const selectProfesional=selects.find(s=>s!==selectHora&&
+    [...s.options].some(o=>/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(o.value)));
+  let consulta=db.from('citas').select('hora,profesional_id,negocio_id,estado')
+    .eq('fecha',fechaInput.value).neq('estado','cancelada');
+  const negocioId=new URLSearchParams(location.search).get('negocio');
+  if(selectProfesional&&selectProfesional.value){
+    consulta=consulta.eq('profesional_id',selectProfesional.value);
+  }else if(negocioId){
+    consulta=consulta.eq('negocio_id',negocioId);
+  }
+  const {data}=await consulta;
+  const ocupadas=new Set((data||[]).map(c=>normalizarHora(c.hora)));
+  [...selectHora.options].forEach(o=>{
+    const hora=normalizarHora(o.value||o.textContent);
+    if(!/^\d{2}:\d{2}$/.test(hora))return;
+    const ocupada=ocupadas.has(hora);
+    o.disabled=ocupada;
+    o.textContent=hora+(ocupada?' - Ocupada':'');
+    if(ocupada&&selectHora.value===o.value)selectHora.value='';
+  });
+}
+document.addEventListener('change',e=>{
+  if(e.target.matches('input[type="date"],select'))marcarHorasOcupadas();
+});
+setInterval(marcarHorasOcupadas,3000);
+  </script>
 </body>
 </html>
