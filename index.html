@@ -469,9 +469,9 @@ setInterval(()=>{
   </script>
   <script>
 // Suscripción por negocio: mensual, 6 meses, 12 meses
-const PRECIO_MES=30000;
-const PRECIO_6_MESES=150000;
-const PRECIO_12_MESES=270000;
+const PRECIO_MES=8000;
+const PRECIO_6_MESES=38400;
+const PRECIO_12_MESES=72000;
 async function renovarSuscripcion(id,dias,plan,precio){
   if(!confirm('¿Renovar '+plan+' por $'+precio.toLocaleString('es-CO')+'?'))return;
   const {data:n}=await db.from('negocios').select('*').eq('id',id).single();
