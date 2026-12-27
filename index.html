@@ -334,7 +334,7 @@ if(data.session){usuarioActual=data.session.user;inicio.remove();mostrarPanel();
 <script>
 async function cerrarSesion(){await db.auth.signOut();location.reload();}
 db.auth.getSession().then(({data})=>{if(data.session)document.getElementById('btnSalir').style.display='block';});
-function ocultarMenuCliente(){document.querySelectorAll('nav,footer,div').forEach(e=>{let r=e.getBoundingClientRect();if(r.height>30&&r.height<200&&r.bottom>innerHeight-100&&e.textContent.includes('sellos')&&e.textContent.includes('Perfil'))e.style.display='none';});}
+  function ocultarMenuCliente(){document.querySelectorAll('nav,footer,div').forEach(e=>{if(e.textContent.includes('sellos')&&e.textContent.includes('Perfil')&&e.textContent.length<80)e.style.display='none';});}
 db.auth.getSession().then(({data})=>{if(data.session){document.getElementById('btnSalir').style.display='block';if(data.session.user.email===SUPERADMIN)setInterval(ocultarMenuCliente,500);}});
 </script>
 </body>
