@@ -334,7 +334,7 @@ if(data.session){usuarioActual=data.session.user;inicio.remove();mostrarPanel();
 <script>
 async function cerrarSesion(){await db.auth.signOut();location.reload();}
   db.auth.getSession().then(({data})=>{if(data.session)document.getElementById('btnSalir').style.display='block';});
-function ocultarMenuCliente(){document.querySelectorAll('*').forEach(e=>{let t=e.textContent.trim();if(e.children.length===0&&(['Negocios','Mis sellos','Perfil'].includes(t)||t.includes('Soy negocio')||t.includes('Soy cliente')||t.includes('Pedir cita'))){e.style.display='none';if(e.parentElement)e.parentElement.style.display='none';}});}
+function ocultarMenuCliente(){document.querySelectorAll('*').forEach(e=>{let t=e.textContent.trim();if(e.children.length===0&&['Negocios','Mis sellos','Perfil'].includes(t)){e.style.display='none';if(e.parentElement)e.parentElement.style.display='none';}else if(e.children.length===0&&(t.includes('Soy negocio')||t.includes('Soy cliente')||t.includes('Pedir cita'))){e.style.display='none';}});}
 db.auth.getSession().then(({data})=>{if(data.session){document.getElementById('btnSalir').style.display='block';if(data.session.user.email.toLowerCase()===SUPERADMIN.toLowerCase())setInterval(ocultarMenuCliente,500);}});
 </script>
 </body>
