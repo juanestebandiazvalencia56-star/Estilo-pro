@@ -404,5 +404,29 @@ setInterval(()=>{
   }
 },400);
   </script>
+  <script>
+// Fidelización: clientes, sellos y premio que escoge el dueño
+async function cargarFidelizacion(){
+  const zona=document.getElementById('zonaFidelizacion');
+  if(!zona||!miNegocio)return;
+  const meta=miNegocio.sellos_para_premio||5;
+  const opciones=(miNegocio.opciones_premio||miNegocio.premio_descripcion||'Servicio gratis')
+    .split('|').map(x=>x.trim()).filter(Boolean);
+  const {data:clientes}=await db.from('clientes').select('*')
+    .eq('negocio_id',miNegocio.id).order('nombre');
+  let tarjetas='';
+  for(const c of (clientes||[])){
+    const {count}=await db.from('visitas').select('*',{count:'exact',head:true})
+      .eq('cliente_id',c.id);
+    const sellos=Math.max(0,(count||0)-((c.premios_reclamados||0)*meta));
+    const llenos=Math.min(sellos,meta);
+    const circulos=Array.from({length:meta},(_,i)=>
+      '<span style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;margin:3px;font-size:18px;background:'+(i<llenos?'linear-gradient(135deg,#ec4899,#a855f7)':'#fce7f3')+';color:'+(i<llenos?'#fff':'#be185d')+'">'+(i<llenos?'★':'☆')+'</span>').join('');
+    tarjetas+='<div class="card"><b>'+c.nombre+'</b><br>'+c.telefono+
+      '<div style="text-align:center;margin:10px 0">'+circulos+'</div>'+
+      '<p style="text-align:center">Lleva <b>'+llenos+' de '+meta+'</b> sellos'+
+      ((c.premios_reclamados||0)?' - Premios reclamados: '+c.premios_reclamados:'')+'</p>'+
+      (sellos>=meta
+        ?'
 </body>
 </html>
