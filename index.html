@@ -334,6 +334,8 @@ if(data.session){usuarioActual=data.session.user;inicio.remove();mostrarPanel();
 <script>
 async function cerrarSesion(){await db.auth.signOut();location.reload();}
 db.auth.getSession().then(({data})=>{if(data.session)document.getElementById('btnSalir').style.display='block';});
-  </script>
+function ocultarMenuCliente(){document.querySelectorAll('nav,div').forEach(e=>{if(getComputedStyle(e).position==='fixed'&&e.textContent.includes('Explorar')&&e.textContent.includes('Favoritos'))e.style.display='none';});}
+db.auth.getSession().then(({data})=>{if(data.session){document.getElementById('btnSalir').style.display='block';if(data.session.user.email===SUPERADMIN)setInterval(ocultarMenuCliente,500);}});
+</script>
 </body>
 </html>
