@@ -500,5 +500,20 @@ setInterval(()=>{
   });
 },700);
 </script>
+  <script>
+// Las pestañas de arriba cierran el panel y muestran su pantalla
+function mostrar(v,btn){
+  cerrarAuth();
+  ['negocios','sellos'].forEach(x=>
+    document.getElementById('vista-'+x).classList.toggle('oculto',x!==v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('activo'));
+  if(btn)btn.classList.add('activo');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(v==='sellos'&&!document.getElementById('resultado-sellos').innerHTML){
+    document.getElementById('resultado-sellos').innerHTML=
+      '<div class="card">Escribe tu celular y aquí te sale tu tarjeta de sellos.</div>';
+  }
+}
+  </script>
 </body>
 </html>
