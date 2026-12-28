@@ -1039,5 +1039,46 @@ ver(0);
 },500);
 })();
  </script>
+  <script>
+// TEMA SEGUN GENERO DEL DUENO
+function aplicarGenero(g){
+let estilo=document.getElementById('tema-genero');
+if(!estilo){estilo=document.createElement('style');estilo.id='tema-genero';document.head.appendChild(estilo);}
+if(g==='mujer'){
+estilo.textContent=`body{background:#fff8f0!important;color:#3f2a32!important}
+button{background:#ec4899!important;color:#fff!important}
+.card{background:#fff!important;border:1px solid #fbcfe8!important}
+nav{background:#fff!important}h1,h2,h3{color:#be185d!important}`;
+}else if(g==='hombre'){
+estilo.textContent=`body{background:#fff!important;color:#111!important}
+button{background:#111!important;color:#fff!important}
+.card{background:#fff!important;border:1px solid #bfdbfe!important}
+nav{background:#fff!important}h1,h2,h3{color:#1d4ed8!important}`;
+}
+}
+setInterval(()=>{
+if(miNegocio&&miNegocio.genero)aplicarGenero(miNegocio.genero);
+const titulo=[...document.querySelectorAll('h2,h3')]
+.find(h=>h.textContent.trim()==='Mi negocio');
+if(!titulo||document.getElementById('genero-dueno'))return;
+const caja=document.createElement('div');
+caja.innerHTML=`<label>Soy</label>
+<select id="genero-dueno">
+<option value="">Elige...</option>
+<option value="mujer">Mujer</option>
+<option value="hombre">Hombre</option>
+</select>`;
+titulo.after(caja);
+const sel=document.getElementById('genero-dueno');
+if(miNegocio&&miNegocio.genero)sel.value=miNegocio.genero;
+sel.onchange=async()=>{
+aplicarGenero(sel.value);
+if(miNegocio)miNegocio.genero=sel.value;
+const{error}=await db.from('negocios')
+.update({genero:sel.value}).eq('id',miNegocio.id);
+if(error)alert('Error: '+error.message);
+};
+},800);
+  </script>
 </body>
 </html>
