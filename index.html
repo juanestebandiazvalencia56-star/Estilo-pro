@@ -774,7 +774,6 @@ ${nombres.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}
 <button id="cal-cerrar" style="background:#111">Cerrar</button></div>`;
 document.body.appendChild(modal);
 const $=id=>document.getElementById(id);
-setInterval(()=>{btn.style.display=miNegocio?'block':'none';},800);
 btn.onclick=()=>{modal.style.display='flex';pintar();};
 $('cal-cerrar').onclick=()=>modal.style.display='none';
 $('cal-antes').onclick=()=>{mes--;if(mes<0){mes=11;anio--;}pintar();};
