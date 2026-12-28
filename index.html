@@ -946,27 +946,30 @@ if(boton)boton.click();
 },600);
 setTimeout(()=>clearInterval(esperar),8000);
 })();
-  </script>
+<script>
   <script>
 // BOLITAS SIN TITILAR, SOLO EN MI NEGOCIO
-(function(){
-let estadoAnterior=null;
 setInterval(()=>{
 const panel=document.getElementById('panelNegocio');
 const enNegocio=!!(typeof miNegocio!=='undefined'&&miNegocio&&
 panel&&panel.getClientRects().length&&
 getComputedStyle(panel).display!=='none');
-if(enNegocio===estadoAnterior)return;
-estadoAnterior=enNegocio;
 document.querySelectorAll('button').forEach(b=>{
-const t=(b.textContent||'')+(b.title||'');
-if(t.includes('🍽')||t.includes('🌴')||t.includes('➕')||
+const t=(b.textContent||'').trim();
+const titulo=b.title||'';
+if(t.includes('🍽')||t.includes('🚫')||t==='+'||t==='➕'||
 t.includes('📅 Calendario')||
-/almuerzo|día libre|dia libre|agregar cita/i.test(t)){
-b.style.display=enNegocio?'':'none';
+/almuerzo|día libre|dia libre|agregar cita|bloquear/i.test(titulo)){
+const debeVerse=enNegocio?'':'none';
+if(b.style.display!==debeVerse)b.style.display=debeVerse;
+const padre=b.parentElement;
+if(padre&&padre.children.length<=4&&
+getComputedStyle(padre).position==='fixed'&&
+padre.style.display!==debeVerse){
+padre.style.display=debeVerse;
+}
 }
 });
 },400);
-})();
-  </script>
+</script>
 </body></html>
