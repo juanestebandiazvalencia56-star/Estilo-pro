@@ -475,4 +475,43 @@ if(error)return alert('Error: '+error.message);
 alert(nombre+' borrado ✅');
 location.reload();}
   </script>
+  <script>
+// SUMAR SELLO SIN CITA
+setInterval(()=>{
+if(!miNegocio||document.getElementById('zonaSello'))return;
+const panel=document.getElementById('panelNegocio');
+if(!panel||!panel.innerHTML.includes('Mis citas'))return;
+const z=document.createElement('div');
+z.id='zonaSello';z.className='card';
+z.innerHTML=`<h4>⭐ Sumar sello sin cita</h4>
+<p><small>Para el cliente que llegó sin reservar.</small></p>
+<input id="s-nombre" placeholder="Nombre del cliente">
+<input id="s-telefono" type="tel" maxlength="10" placeholder="Celular de 10 dígitos">
+<button class="btnVerde" onclick="sumarSello()">Sumar sello ⭐</button>
+<div id="s-msg"></div>`;
+panel.appendChild(z);
+},600);
+
+async function sumarSello(){
+const nombre=document.getElementById('s-nombre').value.trim();
+const telefono=document.getElementById('s-telefono').value.replace(/\D/g,'');
+if(!nombre)return alert('Escribe el nombre del cliente');
+if(telefono.length!==10)return alert('El celular debe tener 10 dígitos');
+negocioActual={id:miNegocio.id};
+const cliente=await asegurarCliente(nombre,telefono);
+if(!cliente)return alert('No se pudo crear el cliente');
+const{error}=await db.from('visitas').insert({
+negocio_id:miNegocio.id,cliente_id:cliente.id});
+if(error)return alert('Error: '+error.message);
+const{count}=await db.from('visitas')
+.select('*',{count:'exact',head:true}).eq('cliente_id',cliente.id);
+const meta=miNegocio.sellos_para_premio||5;
+const llevo=(count||0)%meta;
+document.getElementById('s-msg').innerHTML=
+llevo===0
+?`<p>🎉 <b>${nombre} completó los ${meta} sellos.</b><br>Premio: ${miNegocio.premio_descripcion||''}</p>`
+:`<p>✅ Sello sumado. <b>${nombre} lleva ${llevo} de ${meta}.</b></p>`;
+document.getElementById('s-nombre').value='';
+document.getElementById('s-telefono').value='';}
+  </script>
 </body></html>
