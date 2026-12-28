@@ -339,7 +339,7 @@ async function aplicar(selectHora,fecha,negocioId,profesionalId){
 if(!selectHora||!fecha||!negocioId)return;
 let q=db.from('citas').select('hora').eq('negocio_id',negocioId).eq('fecha',fecha).neq('estado','cancelada');
 if(profesionalId)q=q.eq('profesional_id',profesionalId);
-const[{data:dia},[STRIPPED] Promise.all([
+const[{data:dia},{data:citas},{data:bloqueos}]=await Promise.all([
 db.from('bloqueos_dia').select('id').eq('negocio_id',negocioId).eq('fecha',fecha).maybeSingle(),q,
 db.from('bloqueos_horario').select('*').eq('negocio_id',negocioId).or('fecha.is.null,fecha.eq.'+fecha)]);
 const bloqueadas=new Map();
