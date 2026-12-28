@@ -868,24 +868,6 @@ return ini<cf&&fin>ci;
 };
 </script>
   <script>
-// BOLITAS SOLO PARA EL DUEÑO
-setInterval(()=>{
-const esDueno=typeof miNegocio!=='undefined'&&miNegocio;
-document.querySelectorAll('button').forEach(b=>{
-const t=(b.textContent||'')+(b.title||'');
-if(t.includes('🍽')||t.includes('🌴')||t.includes('➕')||
-/almuerzo|día libre|dia libre|agregar cita/i.test(t)){
-b.style.display=esDueno?'':'none';
-const padre=b.parentElement;
-if(padre&&padre.children.length<=4&&
-getComputedStyle(padre).position==='fixed'){
-padre.style.display=esDueno?'':'none';
-}
-}
-});
-},500);
-  </script>
-  <script>
 // VER AÑO COMPLETO EN EL CALENDARIO
 setInterval(()=>{
 const dias=document.getElementById('cal-dias');
@@ -963,6 +945,28 @@ if(boton)boton.click();
 }
 },600);
 setTimeout(()=>clearInterval(esperar),8000);
+})();
+  </script>
+  <script>
+// BOLITAS SIN TITILAR, SOLO EN MI NEGOCIO
+(function(){
+let estadoAnterior=null;
+setInterval(()=>{
+const panel=document.getElementById('panelNegocio');
+const enNegocio=!!(typeof miNegocio!=='undefined'&&miNegocio&&
+panel&&panel.getClientRects().length&&
+getComputedStyle(panel).display!=='none');
+if(enNegocio===estadoAnterior)return;
+estadoAnterior=enNegocio;
+document.querySelectorAll('button').forEach(b=>{
+const t=(b.textContent||'')+(b.title||'');
+if(t.includes('🍽')||t.includes('🌴')||t.includes('➕')||
+t.includes('📅 Calendario')||
+/almuerzo|día libre|dia libre|agregar cita/i.test(t)){
+b.style.display=enNegocio?'':'none';
+}
+});
+},400);
 })();
   </script>
 </body></html>
