@@ -582,4 +582,45 @@ card.textContent.toLowerCase().includes(texto)?'':'none';
 });
 },600);
   </script>
+  <script>
+// FOTO DEL NEGOCIO
+setInterval(async()=>{
+// Mostrar foto en las tarjetas
+const cards=document.querySelectorAll('#negocios .card:not(.conFoto)');
+if(cards.length){
+const{data}=await db.from('negocios')
+.select('nombre,foto_url').eq('activo',true);
+cards.forEach(card=>{
+card.classList.add('conFoto');
+const nombre=card.querySelector('h3')?.textContent.trim();
+const n=(data||[]).find(x=>x.nombre===nombre);
+if(n&&n.foto_url){
+const img=document.createElement('img');
+img.src=n.foto_url;
+img.style.cssText='width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:10px';
+card.prepend(img);
+}});
+}
+// Poner el campo para cambiar la foto en tu panel
+if(!miNegocio||document.getElementById('zonaFoto'))return;
+const panel=document.getElementById('panelNegocio');
+if(!panel||!panel.innerHTML.includes('Mis categorías'))return;
+const z=document.createElement('div');
+z.id='zonaFoto';z.className='card';
+z.innerHTML=`<h4>📷 Foto de mi negocio</h4>
+<p><small>Pega el enlace de una foto. La puedes subir gratis a imgbb.com y copiar el enlace directo.</small></p>
+<input id="f-url" placeholder="https://...jpg">
+<button class="btnVerde" onclick="guardarFoto()">Guardar foto</button>`;
+panel.appendChild(z);
+document.getElementById('f-url').value=miNegocio.foto_url||'';
+},800);
+
+async function guardarFoto(){
+const url=document.getElementById('f-url').value.trim();
+const{error}=await db.from('negocios')
+.update({foto_url:url||null}).eq('id',miNegocio.id);
+if(error)return alert('Error: '+error.message);
+alert('Foto guardada 📷');
+location.reload();}
+  </script>
 </body></html>
