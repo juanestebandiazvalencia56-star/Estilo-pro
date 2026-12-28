@@ -600,5 +600,99 @@ document.addEventListener('change',e=>{
 });
 setInterval(marcarHorasOcupadas,3000);
   </script>
+  <script>
+// El dueño también crea citas
+(function(){
+  const btn=document.createElement('button');
+  btn.textContent='➕ Nueva cita';
+  btn.style.cssText='position:fixed;right:16px;bottom:86px;z-index:9998;background:#111;color:#fff;border:0;border-radius:999px;padding:13px 18px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none';
+  document.body.appendChild(btn);
+
+  const modal=document.createElement('div');
+  modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px';
+  modal.innerHTML=`
+  <div style="background:#fff;width:100%;max-width:420px;border-radius:18px;padding:20px;max-height:92vh;overflow:auto">
+    <h3 style="margin:0 0 14px">Nueva cita</h3>
+    <label>Nombre del cliente</label>
+    <input id="nc-nombre" placeholder="Ej: Juan Pérez" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
+    <label>Teléfono</label>
+    <input id="nc-telefono" inputmode="tel" placeholder="3001234567" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
+    <label>Profesional</label>
+    <select id="nc-profesional" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px"></select>
+    <label>Fecha</label>
+    <input id="nc-fecha" type="date" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
+    <label>Hora</label>
+    <select id="nc-hora" style="width:100%;padding:12px;margin:6px 0 16px;border:1px solid #ddd;border-radius:10px"></select>
+    <button id="nc-guardar" style="width:100%;padding:14px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:700">Guardar cita</button>
+    <button id="nc-cerrar" style="width:100%;padding:12px;border:0;background:none">Cancelar</button>
+  </div>`;
+  document.body.appendChild(modal);
+
+  const $=id=>document.getElementById(id);
+  const negocio=()=>{try{return miNegocio}catch(e){return null}};
+
+  for(let h=7;h<=20;h++){
+    ['00','30'].forEach(m=>{
+      const hora=String(h).padStart(2,'0')+':'+m;
+      $('nc-hora').innerHTML+=`<option value="${hora}">${hora}</option>`;
+    });
+  }
+  $('nc-fecha').value=new Date().toISOString().slice(0,10);
+
+  async function cargarProfesionales(){
+    const n=negocio(); if(!n)return;
+    const {data}=await db.from('profesionales').select('*').eq('negocio_id',n.id);
+    $('nc-profesional').innerHTML=(data||[]).map(p=>
+      `<option value="${p.id}">${p.nombre||'Profesional'}</option>`).join('')
+      ||'<option value="">Sin profesional</option>';
+    marcarOcupadas();
+  }
+
+  async function marcarOcupadas(){
+    const n=negocio(); if(!n||!$('nc-fecha').value)return;
+    let q=db.from('citas').select('hora').eq('negocio_id',n.id)
+      .eq('fecha',$('nc-fecha').value).neq('estado','cancelada');
+    if($('nc-profesional').value)q=q.eq('profesional_id',$('nc-profesional').value);
+    const {data}=await q;
+    const ocupadas=new Set((data||[]).map(c=>String(c.hora).slice(0,5)));
+    [...$('nc-hora').options].forEach(o=>{
+      o.disabled=ocupadas.has(o.value);
+      o.textContent=o.value+(o.disabled?' - Ocupada':'');
+    });
+  }
+
+  btn.onclick=async()=>{modal.style.display='flex';await cargarProfesionales();};
+  $('nc-cerrar').onclick=()=>modal.style.display='none';
+  $('nc-fecha').onchange=marcarOcupadas;
+  $('nc-profesional').onchange=marcarOcupadas;
+
+  $('nc-guardar').onclick=async()=>{
+    const n=negocio();
+    const nombre=$('nc-nombre').value.trim();
+    if(!nombre)return alert('Escribe el nombre del cliente');
+    // Detecta cómo se llaman las columnas en tu tabla
+    const {data:ejemplo}=await db.from('citas').select('*').limit(1);
+    const cols=ejemplo&&ejemplo[0]?Object.keys(ejemplo[0]):[];
+    const buscar=(...palabras)=>cols.find(c=>palabras.some(p=>c.includes(p)));
+    const payload={
+      negocio_id:n.id,
+      profesional_id:$('nc-profesional').value||null,
+      fecha:$('nc-fecha').value,
+      hora:$('nc-hora').value,
+      estado:'confirmada'
+    };
+    const colNombre=buscar('cliente_nombre','nombre_cliente','nombre');
+    const colTel=buscar('telefono','celular','whatsapp');
+    if(colNombre)payload[colNombre]=nombre;
+    if(colTel)payload[colTel]=$('nc-telefono').value.trim();
+    const {error}=await db.from('citas').insert(payload);
+    if(error)return alert('No se pudo guardar: '+error.message);
+    alert('Cita creada ✅');
+    location.reload();
+  };
+
+  setInterval(()=>{btn.style.display=negocio()?'block':'none'},1000);
+})();
+  </script>
 </body>
 </html>
