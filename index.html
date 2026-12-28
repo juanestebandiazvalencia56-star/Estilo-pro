@@ -867,4 +867,22 @@ return ini<cf&&fin>ci;
 });
 };
 </script>
+  <script>
+// BOLITAS SOLO PARA EL DUEÑO
+setInterval(()=>{
+const esDueno=typeof miNegocio!=='undefined'&&miNegocio;
+document.querySelectorAll('button').forEach(b=>{
+const t=(b.textContent||'')+(b.title||'');
+if(t.includes('🍽')||t.includes('🌴')||t.includes('➕')||
+/almuerzo|día libre|dia libre|agregar cita/i.test(t)){
+b.style.display=esDueno?'':'none';
+const padre=b.parentElement;
+if(padre&&padre.children.length<=4&&
+getComputedStyle(padre).position==='fixed'){
+padre.style.display=esDueno?'':'none';
+}
+}
+});
+},500);
+  </script>
 </body></html>
