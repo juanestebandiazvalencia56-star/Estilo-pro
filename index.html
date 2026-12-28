@@ -746,4 +746,51 @@ top.map(t=>`${t[0]}: ${pesos(t[1])}`).join('<br>')+'</p>':''}
 <p><small>Suma los cobros registrados en “Registrar cobro”.</small></p>`;
 },800);
   </script>
+  <script>
+// CALENDARIO CON MES Y AÑO
+(function(){
+let anio=new Date().getFullYear(),mes=new Date().getMonth();
+const nombres=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const btn=document.createElement('button');
+btn.textContent='📅 Calendario';
+btn.style.cssText='position:fixed;right:16px;bottom:150px;z-index:9998;width:auto;padding:12px 16px;border-radius:999px;background:#111;color:#fff;display:none';
+document.body.appendChild(btn);
+const modal=document.createElement('div');
+modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:14px';
+let anios='';
+for(let a=anio-2;a<=anio+3;a++)anios+=`<option value="${a}">${a}</option>`;
+modal.innerHTML=`<div style="background:#fff;width:100%;max-width:440px;border-radius:18px;padding:18px;max-height:92vh;overflow:auto">
+<h3>📅 Calendario</h3>
+<div style="display:flex;gap:8px;align-items:center">
+<button id="cal-antes" class="btnMini">◀</button>
+<select id="cal-mes" style="flex:1">
+${nombres.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}
+</select>
+<select id="cal-anio" style="flex:1">${anios}</select>
+<button id="cal-despues" class="btnMini">▶</button></div>
+<p><small>⚪ Libre &nbsp; 🟡 Con citas &nbsp; 🟢 Lleno &nbsp; 🚫 No laborable</small></p>
+<div id="cal-dias" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px"></div>
+<div id="cal-detalle"></div>
+<button id="cal-cerrar" style="background:#111">Cerrar</button></div>`;
+document.body.appendChild(modal);
+const $=id=>document.getElementById(id);
+setInterval(()=>{btn.style.display=miNegocio?'block':'none';},800);
+btn.onclick=()=>{modal.style.display='flex';pintar();};
+$('cal-cerrar').onclick=()=>modal.style.display='none';
+$('cal-antes').onclick=()=>{mes--;if(mes<0){mes=11;anio--;}pintar();};
+$('cal-despues').onclick=()=>{mes++;if(mes>11){mes=0;anio++;}pintar();};
+$('cal-mes').onchange=()=>{mes=Number($('cal-mes').value);pintar();};
+$('cal-anio').onchange=()=>{anio=Number($('cal-anio').value);pintar();};
+async function pintar(){
+$('cal-mes').value=mes;$('cal-anio').value=anio;
+const primero=new Date(anio,mes,1);
+const ultimo=new Date(anio,mes+1,0).getDate();
+const desde=anio+'-'+String(mes+1).padStart(2,'0')+'-01';
+const hasta=anio+'-'+String(mes+1).padStart(2,'0')+'-'+ultimo;
+const[{data:citas},[STRIPPED] Promise.all([
+db.from('citas').select('*').eq('negocio_id',miNegocio.id)
+.gte('fecha',desde).lte('fecha',hasta).neq('estado','cancelada'),
+db.from('bloqueos_dia').select('*').eq('negocio_id',miNegocio.id)
+.gte('fecha',desde).lte('fecha',hasta),
+db.from('profesionales').select('id').eq('
 </body></html>
