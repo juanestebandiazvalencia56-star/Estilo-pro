@@ -77,7 +77,7 @@ body.barberia .btnRojo{background:#dc2626}body.barberia .btnNegro{background:#0f
 <button class="btnNegro" onclick="entrarNegocioInicio()">Tengo negocio / Registrar mi barbería</button>
 <button onclick="entrarCliente()">Soy cliente, quiero reservar</button></div>
 <script>
-const db=supabase.createClient('https://znussavevpfdufsfflhh.supabase.co','sb_publishable_IM1ag2wRzXqLG9asn7ur2w_ecrNudZg');
+const db=supabase.createClient('https://znussavevpfdufsfflhh.supabase.co','sb_publishable_IM1ag2wRzXqLG9asn7ur2w_ecrNudZg', { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage }});
 const SUPERADMIN='juanestebandiazvalencia56@gmail.com';
 const PRECIO_MES=8000,PRECIO_6_MESES=38400,PRECIO_12_MESES=72000;
 let negocioActual=null,servicios=[],usuarioActual=null,miNegocio=null;
@@ -948,5 +948,21 @@ sel.value=m;sel.dispatchEvent(new Event('change'));
 document.getElementById('btn-anio-completo').click();
 };
 },800);
+  </script>
+  <script>
+// ENTRAR DIRECTO SI YA HAY SESIÓN GUARDADA
+(async()=>{
+const{data}=await db.auth.getSession();
+if(!data.session)return;
+const esperar=setInterval(()=>{
+if(typeof miNegocio!=='undefined'&&miNegocio){
+clearInterval(esperar);
+const boton=[...document.querySelectorAll('button')]
+.find(b=>b.textContent.trim()==='Mi negocio');
+if(boton)boton.click();
+}
+},600);
+setTimeout(()=>clearInterval(esperar),8000);
+})();
   </script>
 </body></html>
