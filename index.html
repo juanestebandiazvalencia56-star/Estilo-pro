@@ -541,4 +541,26 @@ if(error)return alert('Error: '+error.message);
 alert('Cita cancelada, hora libre ✅');
 location.reload();}
   </script>
+  <script>
+// BOTÓN PARA RENOVAR POR WHATSAPP
+const MI_WHATSAPP='3206920509';
+setInterval(()=>{
+if(!miNegocio||document.getElementById('btnRenovar'))return;
+const panel=document.getElementById('panelNegocio');
+if(!panel)return;
+let dias=99;
+if(miNegocio.suscripcion_hasta)
+dias=Math.ceil((new Date(miNegocio.suscripcion_hasta)-new Date())/86400000);
+if(miNegocio.activo&&dias>2)return;
+const texto=encodeURIComponent(
+'Hola, soy de '+miNegocio.nombre+'. Quiero renovar Estilo Pro. '+
+'Vi los planes: 1 mes $8.000, 6 meses $38.400, 12 meses $72.000.');
+const a=document.createElement('a');
+a.id='btnRenovar';
+a.href='https://wa.me/57'+MI_WHATSAPP+'?text='+texto;
+a.target='_blank';
+a.innerHTML='<button class="btnVerde">💬 Renovar por WhatsApp</button>';
+panel.prepend(a);
+},600);
+  </script>
 </body></html>
