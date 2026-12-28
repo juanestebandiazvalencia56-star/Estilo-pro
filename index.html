@@ -928,8 +928,8 @@ document.getElementById('btn-anio-completo').click();
 };
 },800);
   </script>
-  <script>
-// PANEL v3: CALENDARIO + MENÚ + BOLITAS + SALIR
+ <script>
+// PANEL FINAL: ENTRA DIRECTO + CALENDARIO + MENÚ + BOLITAS + SALIR
 (function(){
 let desde=null;
 setInterval(()=>{
@@ -942,6 +942,12 @@ if(bolitas)bolitas.style.display=
 const salir=document.getElementById('btnSalir');
 if(salir&&usuarioActual){
 salir.style.display='block';salir.style.zIndex='10002';}
+if(usuarioActual){
+const ini=document.getElementById('pantallaInicio');
+if(ini)ini.remove();
+const form=document.getElementById('authForm');
+if(form&&miNegocio)form.style.display='none';
+}
 if(!miNegocio||!panel||!auth)return;
 if(document.getElementById('barraMenu')){
 if(document.getElementById('menuMarker'))return;
@@ -951,7 +957,7 @@ desde=null;return;
 }
 if(!panel.innerHTML.includes('Mis categorías'))return;
 if(!desde){desde=Date.now();return;}
-if(Date.now()-desde<3000)return;
+if(Date.now()-desde<800)return;
 const dias=document.getElementById('cal-dias');
 if(!dias)return;
 let calWrap=document.getElementById('zonaCalendarioFijo');
@@ -997,8 +1003,8 @@ document.getElementById('btnMenuNegocio').onclick=()=>{
 lista.style.display=lista.style.display==='none'?'block':'none';};
 ver(0);
 }catch(e){console.log(e);}
-},800);
+},500);
 })();
-  </script>
+ </script>
 </body>
 </html>
