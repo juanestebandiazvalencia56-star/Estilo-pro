@@ -388,8 +388,6 @@ if(existe){if(!confirm('Ese almuerzo ya está bloqueado. ¿Quitarlo?'))return;
 await db.from('bloqueos_horario').delete().eq('id',existe.id);alert('Almuerzo desbloqueado ✅');}
 else{const{error}=await db.from('bloqueos_horario').insert({negocio_id:miNegocio.id,fecha,hora_inicio:hora,tipo:'almuerzo'});
 alert(error?error.message:'Almuerzo bloqueado 🍽️ '+hora+' a '+aHora(aMin(hora)+120));}revisar();};
-setInterval(()=>{const m=miNegocio?'block':'none';
-btnCita.style.display=m;btnDia.style.display=m;btnAlmuerzo.style.display=m;},1000);
 })();
 </script>
   <script>
