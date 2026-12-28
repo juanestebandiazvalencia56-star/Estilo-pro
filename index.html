@@ -960,4 +960,63 @@ setTimeout(aplicar,300);
 setInterval(aplicar,700);
 })();
   </script>
+  <script>
+// MENÚ ☰ PARA MI NEGOCIO
+(function(){
+let listo=false;
+setInterval(()=>{
+const panel=document.getElementById('panelNegocio');
+if(listo||!panel)return;
+const titulos=[...panel.querySelectorAll('h2,h3')]
+.filter(h=>h.textContent.trim().length>2);
+if(titulos.length<3)return;
+listo=true;
+const grupos=titulos.map(h=>{
+let el=h;
+while(el.parentElement&&el.parentElement!==panel&&
+el.parentElement.querySelectorAll('h2,h3').length===1){
+el=el.parentElement;
+}
+let els=[el];
+if(el===h){
+let s=h.nextElementSibling;
+while(s&&!titulos.includes(s)){els.push(s);s=s.nextElementSibling;}
+}
+return{titulo:h.textContent.trim(),els};
+});
+const barra=document.createElement('div');
+barra.style.cssText='position:sticky;top:0;z-index:999;'+
+'background:#fff;padding:10px 0;display:flex;'+
+'align-items:center;gap:10px;border-bottom:1px solid #eee';
+barra.innerHTML='<button id="btnMenuNegocio" style="font-size:26px;'+
+'background:none;border:none;cursor:pointer">☰</button>'+
+'<b id="tituloSeccion"></b>';
+const lista=document.createElement('div');
+lista.style.cssText='display:none;position:sticky;top:52px;'+
+'z-index:999;background:#fff;border:1px solid #eee;'+
+'border-radius:12px;overflow:hidden;margin-bottom:12px';
+panel.prepend(lista);
+panel.prepend(barra);
+function mostrar(i){
+grupos.forEach((g,j)=>g.els.forEach(e=>
+e.style.display=i===j?'':'none'));
+document.getElementById('tituloSeccion').textContent=grupos[i].titulo;
+lista.style.display='none';
+}
+grupos.forEach((g,i)=>{
+const op=document.createElement('button');
+op.textContent=g.titulo;
+op.style.cssText='display:block;width:100%;text-align:left;'+
+'padding:14px 16px;background:#fff;border:none;'+
+'border-bottom:1px solid #f0f0f0;font-size:16px;cursor:pointer';
+op.onclick=()=>mostrar(i);
+lista.appendChild(op);
+});
+document.getElementById('btnMenuNegocio').onclick=()=>{
+lista.style.display=lista.style.display==='none'?'block':'none';
+};
+mostrar(0);
+},800);
+})();
+  </script>
 </body></html>
