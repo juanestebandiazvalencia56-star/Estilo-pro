@@ -563,4 +563,23 @@ a.innerHTML='<button class="btnVerde">💬 Renovar por WhatsApp</button>';
 panel.prepend(a);
 },600);
   </script>
+  <script>
+// BUSCAR NEGOCIO
+setInterval(()=>{
+if(document.getElementById('buscador'))return;
+const lista=document.getElementById('negocios');
+if(!lista||lista.textContent.includes('Cargando'))return;
+const input=document.createElement('input');
+input.id='buscador';
+input.placeholder='🔎 Buscar barbería o salón...';
+lista.before(input);
+input.addEventListener('input',()=>{
+const texto=input.value.toLowerCase().trim();
+document.querySelectorAll('#negocios .card').forEach(card=>{
+card.style.display=
+card.textContent.toLowerCase().includes(texto)?'':'none';
+});
+});
+},600);
+  </script>
 </body></html>
