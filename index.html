@@ -514,4 +514,31 @@ llevo===0
 document.getElementById('s-nombre').value='';
 document.getElementById('s-telefono').value='';}
   </script>
+  <script>
+// CANCELAR CITA
+setInterval(async()=>{
+if(!miNegocio||document.getElementById('zonaCancelar'))return;
+const panel=document.getElementById('panelNegocio');
+if(!panel||!panel.innerHTML.includes('Mis citas'))return;
+const z=document.createElement('div');
+z.id='zonaCancelar';z.className='card';
+panel.appendChild(z);
+const hoy=new Date().toISOString().slice(0,10);
+const{data}=await db.from('citas').select('*')
+.eq('negocio_id',miNegocio.id).eq('estado','pendiente')
+.gte('fecha',hoy).order('fecha').order('hora');
+z.innerHTML='<h4>❌ Cancelar una cita</h4>'+
+((data||[]).map(c=>`<p>${c.fecha} ${String(c.hora||'').slice(0,5)} - ${c.cliente_nombre||''}
+<button class="btnMini btnRojo" onclick="cancelarCita('${c.id}','${(c.cliente_nombre||'').replace(/'/g,"\\'")}')">Cancelar</button></p>`).join('')
+||'<p>No tienes citas pendientes.</p>');
+},600);
+
+async function cancelarCita(id,nombre){
+if(!confirm('¿Cancelar la cita de '+nombre+'? Esa hora quedará libre.'))return;
+const{error}=await db.from('citas')
+.update({estado:'cancelada'}).eq('id',id);
+if(error)return alert('Error: '+error.message);
+alert('Cita cancelada, hora libre ✅');
+location.reload();}
+  </script>
 </body></html>
