@@ -952,14 +952,12 @@ setTimeout(()=>clearInterval(esperar),8000);
 setInterval(()=>{
 const panel=document.getElementById('panelNegocio');
 const enNegocio=!!(typeof miNegocio!=='undefined'&&miNegocio&&
-panel&&panel.getClientRects().length&&
-getComputedStyle(panel).display!=='none');
+panel&&panel.offsetParent!==null);
 document.querySelectorAll('button').forEach(b=>{
-const t=(b.textContent||'').trim();
-const titulo=b.title||'';
-if(t.includes('🍽')||t.includes('🚫')||t==='+'||t==='➕'||
-t.includes('📅 Calendario')||
-/almuerzo|día libre|dia libre|agregar cita|bloquear/i.test(titulo)){
+const t=(b.textContent||'')+(b.title||'');
+if(t.includes('🍽')||t.includes('🚫')||t.trim()==='+'||
+t.includes('🌴')||t.includes('➕')||t.includes('📅 Calendario')||
+/almuerzo|día libre|dia libre|agregar cita/i.test(t)){
 const debeVerse=enNegocio?'':'none';
 if(b.style.display!==debeVerse)b.style.display=debeVerse;
 const padre=b.parentElement;
@@ -970,6 +968,6 @@ padre.style.display=debeVerse;
 }
 }
 });
-},400);
+},500);
 </script>
 </body></html>
