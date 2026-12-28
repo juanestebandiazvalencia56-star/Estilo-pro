@@ -699,4 +699,51 @@ monto:Number(document.getElementById('mon-'+id).value)||0
 if(error)return alert('Error: '+error.message);
 alert('Cobro actualizado ✅');}
   </script>
+  <script>
+// PANEL DE INGRESOS DEL MES
+setInterval(async()=>{
+if(!miNegocio||document.getElementById('zonaIngresos'))return;
+const panel=document.getElementById('panelNegocio');
+if(!panel||!panel.innerHTML.includes('Mis citas'))return;
+const vieja=document.getElementById('zonaFinanzas');
+if(vieja)vieja.remove();
+const z=document.createElement('div');
+z.id='zonaIngresos';z.className='card';
+z.innerHTML='<h4>💰 Ingresos del mes</h4><p>Cargando...</p>';
+panel.prepend(z);
+const{data,error}=await db.from('visitas')
+.select('monto,detalle,created_at')
+.eq('negocio_id',miNegocio.id);
+if(error){z.innerHTML='<h4>💰 Ingresos del mes</h4><p>Error: '+error.message+'</p>';return;}
+const hoy=new Date();
+let mes=0,hoyTotal=0,semana=0,cMes=0;
+const porDia={},porDetalle={};
+(data||[]).forEach(v=>{
+const monto=Number(v.monto)||0;
+if(!monto||!v.created_at)return;
+const f=new Date(v.created_at);
+const dif=(hoy-f)/86400000;
+if(f.getMonth()===hoy.getMonth()&&f.getFullYear()===hoy.getFullYear()){
+mes+=monto;cMes++;
+porDia[f.getDate()]=(porDia[f.getDate()]||0)+monto;
+const d=v.detalle||'Sin detalle';
+porDetalle[d]=(porDetalle[d]||0)+monto;
+}
+if(f.toDateString()===hoy.toDateString())hoyTotal+=monto;
+if(dif>=0&&dif<7)semana+=monto;
+});
+const dias=Object.keys(porDia).length||1;
+const mejorDia=Object.entries(porDia).sort((a,b)=>b[1]-a[1])[0];
+const top=Object.entries(porDetalle).sort((a,b)=>b[1]-a[1]).slice(0,3);
+z.innerHTML=`<h4>💰 Ingresos del mes</h4>
+<p style="font-size:28px"><b>${pesos(mes)}</b></p>
+<p>${cMes} cobros este mes</p>
+<p>Hoy: <b>${pesos(hoyTotal)}</b> · Últimos 7 días: <b>${pesos(semana)}</b></p>
+<p>Promedio por día trabajado: <b>${pesos(Math.round(mes/dias))}</b></p>
+${mejorDia?`<p>🏆 Mejor día: el ${mejorDia[0]} con <b>${pesos(mejorDia[1])}</b></p>`:''}
+${top.length?'<p><b>Lo que más deja:</b><br>'+
+top.map(t=>`${t[0]}: ${pesos(t[1])}`).join('<br>')+'</p>':''}
+<p><small>Suma los cobros registrados en “Registrar cobro”.</small></p>`;
+},800);
+  </script>
 </body></html>
