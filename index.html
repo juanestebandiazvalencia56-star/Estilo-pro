@@ -793,4 +793,42 @@ db.from('citas').select('*').eq('negocio_id',miNegocio.id)
 db.from('bloqueos_dia').select('*').eq('negocio_id',miNegocio.id)
 .gte('fecha',desde).lte('fecha',hasta),
 db.from('profesionales').select('id').eq('
+<script>
+// DURACIÓN DE SERVICIOS
+setInterval(async()=>{
+if(!miNegocio||document.getElementById('zonaDuraciones'))return;
+const panel=document.getElementById('panelNegocio');
+if(!panel||!panel.innerHTML.includes('Mis citas'))return;
+const z=document.createElement('div');
+z.id='zonaDuraciones';z.className='card';
+z.innerHTML='<h4>⏱️ Duración de servicios</h4><p>Cargando...</p>';
+panel.appendChild(z);
+const{data,error}=await db.from('servicios')
+.select('*').eq('negocio_id',miNegocio.id).order('nombre');
+if(error){z.innerHTML='<h4>⏱️ Duración de servicios</h4><p>'+error.message+'</p>';return;}
+const opciones=[15,30,45,60,90,120,150,180,240];
+z.innerHTML='<h4>⏱️ Duración de servicios</h4>'+
+(data||[]).map(s=>`
+<p><b>${s.nombre}</b><br>
+<select onchange="guardarDuracion('${s.id}',this.value)">
+${opciones.map(m=>`<option value="${m}" ${Number(s.duracion_min||60)===m?'selected':''}>
+${m<60?m+' minutos':(m/60)+' hora'+(m>60?'s':'')}</option>`).join('')}
+</select></p>`).join('')+
+'<p><small>Al cambiarla se guarda sola.</small></p>';
+},800);
+window.guardarDuracion=async function(id,minutos){
+const{error}=await db.from('servicios')
+.update({duracion_min:Number(minutos)}).eq('id',id);
+alert(error?error.message:'Duración guardada ✅');
+};
+// ¿Choca un horario nuevo con las citas que ya hay?
+window.hayChoque=function(inicioNuevo,duracionNueva,citasDelDia){
+const aMin=h=>{const p=String(h).split(':');return Number(p[0])*60+Number(p[1]||0);};
+const ini=aMin(inicioNuevo),fin=ini+Number(duracionNueva||60);
+return (citasDelDia||[]).some(c=>{
+const ci=aMin(c.hora),cf=ci+Number(c.duracion_min||60);
+return ini<cf&&fin>ci;
+});
+};
+</script>
 </body></html>
