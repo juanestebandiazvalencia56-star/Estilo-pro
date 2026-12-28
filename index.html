@@ -1,17 +1,14 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estilo Pro</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
 *{font-family:Poppins,sans-serif;box-sizing:border-box}
-body{margin:0;background:#fff7f9;color:#3f2a35;padding:118px 14px 30px}
+body{margin:0;background:#fff7f9;color:#3f2a35;padding:118px 14px 150px}
 h1{color:#be185d;font-size:34px;text-align:center;margin:10px 0 2px}
-h2,h3{color:#9d174d;text-align:center}
-p{color:#6b4a5a;text-align:center}
+h2,h3{color:#9d174d;text-align:center}p{color:#6b4a5a;text-align:center}
 .card,#panelNegocio,#authForm{background:#fff;border:1px solid #fbcfe8;border-radius:22px;box-shadow:0 8px 24px rgba(190,24,93,.1);padding:18px;margin:14px 0}
 .card p,#panelNegocio p{text-align:left}
 button{background:linear-gradient(135deg,#ec4899,#a855f7);color:#fff;border:0;border-radius:999px;padding:14px 20px;font-weight:700;width:100%;margin:8px 0;font-size:16px;cursor:pointer}
@@ -25,7 +22,7 @@ nav button{flex:1;background:#fce7f3;color:#9d174d;margin:0 4px;padding:10px 6px
 nav button.activo{background:linear-gradient(135deg,#ec4899,#a855f7);color:#fff}
 #btnSalir{position:fixed;top:9px;right:12px;z-index:10001;width:auto;background:#fff;color:#be185d;border:1.5px solid #f9a8d4;padding:9px 16px;display:none}
 #btnSoyNegocio{position:fixed;bottom:16px;right:16px;z-index:99;width:auto}
-#authBox{display:none;position:fixed;inset:0;background:#fff7f9;z-index:100;overflow:auto;padding:20px}
+#authBox{display:none;position:fixed;inset:0;background:#fff7f9;z-index:100;overflow:auto;padding:20px 20px 150px}
 #btnCerrarAuth{float:right;width:auto;padding:9px 16px}
 #pantallaInicio{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:linear-gradient(160deg,#fdf2f8,#fae8ff,#fff7ed)}
 #pantallaInicio button{max-width:340px;padding:16px}
@@ -35,71 +32,50 @@ nav button.activo{background:linear-gradient(135deg,#ec4899,#a855f7);color:#fff}
 .btnMini{width:auto;padding:10px;margin:4px;font-size:14px}
 .aviso{border-radius:12px;padding:14px;margin:10px 0;font-weight:bold;text-align:center}
 body.barberia{background:#f8fafc;color:#0f172a}
-body.barberia h1,body.barberia h2,body.barberia h3{color:#0f172a}
+body.barberia h1,body.barberia h2,body.barberia h3,body.barberia h4{color:#0f172a}
 body.barberia p{color:#334155}
 body.barberia .card,body.barberia #panelNegocio,body.barberia #authForm{border-color:#cbd5e1;color:#0f172a}
 body.barberia button{background:linear-gradient(135deg,#0f172a,#2563eb)}
 body.barberia input,body.barberia select{border-color:#93c5fd;color:#0f172a}
-body.barberia .precio{color:#2563eb}
-body.barberia #barraTop{color:#0f172a}
+body.barberia .precio{color:#2563eb}body.barberia #barraTop{color:#0f172a}
 body.barberia nav{border-color:#cbd5e1}
 body.barberia nav button{background:#e2e8f0;color:#0f172a}
 body.barberia nav button.activo{background:linear-gradient(135deg,#0f172a,#2563eb);color:#fff}
 body.barberia #btnSalir{background:#fff;color:#1d4ed8;border-color:#93c5fd}
 body.barberia #authBox{background:#f8fafc}
-</style>
-</head>
-<body>
+body.barberia .btnVerde{background:linear-gradient(135deg,#16a34a,#15803d)}
+body.barberia .btnRojo{background:#dc2626}body.barberia .btnNegro{background:#0f172a}
+</style></head><body>
 <div id="barraTop">✂️ Estilo Pro</div>
 <button id="btnSalir" onclick="cerrarSesion()">Salir</button>
 <h1>✂️ Estilo Pro</h1>
-
-<section id="vista-negocios">
-<p>Escoge un negocio y reserva tu cita.</p>
-<div id="negocios">Cargando...</div><div id="detalle"></div>
-</section>
-
+<section id="vista-negocios"><p>Escoge un negocio y reserva tu cita.</p>
+<div id="negocios">Cargando...</div><div id="detalle"></div></section>
 <section id="vista-sellos" class="oculto">
 <h2>Mis sellos</h2><p>Escribe tu celular y mira cuántos llevas.</p>
 <input id="tel-sellos" type="tel" maxlength="10" placeholder="Tu celular de 10 dígitos">
-<button onclick="verSellos()">Ver mis sellos</button>
-<div id="resultado-sellos"></div>
-</section>
-
+<button onclick="verSellos()">Ver mis sellos</button><div id="resultado-sellos"></div></section>
 <nav>
 <button class="activo" onclick="mostrar('negocios',this)">Negocios</button>
 <button onclick="mostrar('sellos',this)">Mis sellos</button>
-<button onclick="abrirAuth()">Mi negocio</button>
-</nav>
+<button onclick="abrirAuth()">Mi negocio</button></nav>
 <button id="btnSoyNegocio" onclick="abrirAuth()">Soy negocio</button>
-
 <div id="authBox">
 <button id="btnCerrarAuth" onclick="cerrarAuth()">Cerrar</button>
-<h2>Panel del negocio</h2>
-<div id="authForm">
+<h2>Panel del negocio</h2><div id="authForm">
 <button class="btnGoogle" onclick="entrarConGoogle()">Entrar con Google</button>
 <h3>Registrar mi negocio</h3>
 <input id="r-nombre" placeholder="Nombre del negocio">
-<select id="r-tipo" onchange="aplicarTema()">
-<option>Barbería</option><option>Uñas</option><option>Cejas y pestañas</option>
-<option>Spa</option><option>Estilista</option><option>Otro</option>
-</select>
-<input id="r-whatsapp" placeholder="WhatsApp">
-<input id="r-direccion" placeholder="Dirección">
+<select id="r-tipo" onchange="aplicarTema()"><option>Barbería</option><option>Uñas</option><option>Cejas y pestañas</option><option>Spa</option><option>Estilista</option><option>Otro</option></select>
+<input id="r-whatsapp" placeholder="WhatsApp"><input id="r-direccion" placeholder="Dirección">
 <button class="btnVerde" onclick="registrarNegocio()">Crear mi negocio</button>
-<p><small>5 días gratis al registrarte. Precios: 1 mes $8.000, 6 meses $38.400, 12 meses $72.000.</small></p>
-</div>
-<div id="panelNegocio"></div>
-</div>
-
-<div id="pantallaInicio">
-<div style="font-size:64px">✂️</div><h1>Estilo Pro</h1>
+<p><small>5 días gratis. Precios: 1 mes $8.000, 6 meses $38.400, 12 meses $72.000.</small></p></div>
+<div id="panelNegocio"></div></div>
+<div id="pantallaInicio"><div style="font-size:64px">✂️</div><h1>Estilo Pro</h1>
 <p>Barberías y salones de Aranzazu</p>
 <button class="btnGoogle" onclick="entrarConGoogle()">Entrar con Google</button>
 <button class="btnNegro" onclick="entrarNegocioInicio()">Tengo negocio / Registrar mi barbería</button>
-<button onclick="entrarCliente()">Soy cliente, quiero reservar</button>
-</div>
-
+<button onclick="entrarCliente()">Soy cliente, quiero reservar</button></div>
 <script>
 const db=supabase.createClient('https://znussavevpfdufsfflhh.supabase.co','sb_publishable_IM1ag2wRzXqLG9asn7ur2w_ecrNudZg');
 const SUPERADMIN='juanestebandiazvalencia56@gmail.com';
@@ -107,165 +83,128 @@ const PRECIO_MES=8000,PRECIO_6_MESES=38400,PRECIO_12_MESES=72000;
 let negocioActual=null,servicios=[],usuarioActual=null,miNegocio=null;
 const $=id=>document.getElementById(id);
 const pesos=n=>'$'+Number(n).toLocaleString('es-CO');
-
-function mostrar(v,btn){
+function mostrar(v,btn){cerrarAuth();
 ['negocios','sellos'].forEach(x=>$('vista-'+x).classList.toggle('oculto',x!==v));
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('activo'));
-if(btn)btn.classList.add('activo');
-}
+if(btn)btn.classList.add('activo');window.scrollTo({top:0,behavior:'smooth'});}
 function entrarCliente(){const i=$('pantallaInicio');if(i)i.remove();}
 function entrarNegocioInicio(){entrarCliente();abrirAuth();}
 function abrirAuth(){$('authBox').style.display='block';aplicarTema();if(usuarioActual)mostrarPanel();}
 function cerrarAuth(){$('authBox').style.display='none';aplicarTema();}
 async function cerrarSesion(){await db.auth.signOut();location.reload();}
-async function entrarConGoogle(){
-const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
-if(error)alert('Google todavía no está activado: '+error.message);
-}
-function aplicarTema(){
-let tipo='';
+async function entrarConGoogle(){const{error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
+if(error)alert('Google todavía no está activado: '+error.message);}
+function aplicarTema(){let tipo='';
 if($('authBox').style.display!=='none'&&$('authForm').style.display!=='none')tipo=$('r-tipo').value;
 else if(miNegocio&&$('authBox').style.display!=='none')tipo=miNegocio.tipo||'';
 else if(negocioActual)tipo=negocioActual.tipo||'';
-document.body.classList.toggle('barberia',tipo.toLowerCase().includes('barber'));
-}
+document.body.classList.toggle('barberia',tipo.toLowerCase().includes('barber'));}
 setInterval(aplicarTema,500);
-
 async function cargarNegocios(){
-const {data,error}=await db.from('negocios').select('*').eq('activo',true);
+const{data,error}=await db.from('negocios').select('*').eq('activo',true);
 if(error){$('negocios').innerHTML='Error: '+error.message;return;}
 const hoy=new Date().toISOString().slice(0,10);
 const lista=(data||[]).filter(n=>!n.suscripcion_hasta||n.suscripcion_hasta>=hoy);
-$('negocios').innerHTML=lista.length?lista.map(n=>`
-<div class="card"><h3>${n.nombre}</h3><p>${n.tipo||''}<br><small>${n.direccion||''}</small></p>
+$('negocios').innerHTML=lista.length?lista.map(n=>`<div class="card"><h3>${n.nombre}</h3>
+<p>${n.tipo||''}<br><small>${n.direccion||''}</small></p>
 <p>🎁 ${n.premio_descripcion||''} cada ${n.sellos_para_premio||5} visitas</p>
-<button onclick='abrirNegocio(${JSON.stringify(n)})'>Ver servicios y reservar</button></div>`).join('')
-:'Todavía no hay negocios.';
-}
-async function abrirNegocio(n){
-negocioActual=n;aplicarTema();
+<button onclick='abrirNegocio(${JSON.stringify(n)})'>Ver servicios y reservar</button>
+<button class="btnMini btnAzul" onclick="compartirNegocio('${n.id}','${n.nombre.replace(/'/g,"\\'")}')">📲 Compartir</button></div>`).join('')
+:'Todavía no hay negocios.';}
+async function abrirNegocio(n){negocioActual=n;aplicarTema();
 const s=await db.from('servicios').select('*').eq('negocio_id',n.id).eq('activo',true);
 const p=await db.from('profesionales').select('*').eq('negocio_id',n.id).eq('activo',true);
 const pr=await db.from('promociones').select('*').eq('negocio_id',n.id).eq('activa',true);
 servicios=s.data||[];
+const horas=[7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(h=>{const x=String(h).padStart(2,'0')+':00';
+return '<option value="'+x+'">'+x+'</option>'}).join('');
 $('detalle').innerHTML=`<div class="card"><h2>${n.nombre}</h2>
 ${(pr.data||[]).map(x=>`<p>🎁 <b>${x.nombre}</b><br>${x.servicios||''}<br>Antes ${pesos(x.precio_original)} - <span class="precio">Ahora ${pesos(x.precio_promo)}</span></p>`).join('')}
-${servicios.map(x=>`<p>${x.nombre} <span class="precio">${pesos(x.precio)}</span> <small>${x.duracion_minutos||45} min</small></p>`).join('')||'<p>Sin servicios todavía.</p>'}
-<h3>Reservar cita</h3>
+${servicios.map(x=>`<p>${x.nombre} <spanclass="precio">${pesos(x.precio)}</span></p>`).join('')||'<p>Sin servicios todavía.</p>'}
+<h3>Reservar cita (dura 2 horas)</h3>
 <select id="servicio">${servicios.map(x=>`<option value="${x.id}">${x.nombre} - ${pesos(x.precio)}</option>`).join('')}</select>
 <select id="profesional">${(p.data||[]).map(x=>`<option value="${x.id}">${x.nombre} (${x.especialidad||''})</option>`).join('')}</select>
-<input id="fecha" type="date"><input id="hora" type="time">
+<input id="fecha" type="date" value="${new Date().toISOString().slice(0,10)}">
+<select id="hora">${horas}</select>
 <input id="nombre" placeholder="Tu nombre">
 <input id="telefono" type="tel" maxlength="10" placeholder="Tu celular de 10 dígitos">
 <button onclick="reservar()">Confirmar cita</button><div id="msg"></div></div>`;
-$('detalle').scrollIntoView({behavior:'smooth'});
-}
+$('detalle').scrollIntoView({behavior:'smooth'});}
 async function asegurarCliente(nombre,telefono){
-let {data}=await db.from('clientes').select('*').eq('negocio_id',negocioActual.id).eq('telefono',telefono).maybeSingle();
+let{data}=await db.from('clientes').select('*').eq('negocio_id',negocioActual.id).eq('telefono',telefono).maybeSingle();
 if(data)return data;
-const r=await db.from('clientes').insert({negocio_id:negocioActual.id,nombre,telefono}).select().single();
-return r.data;
-}
+const r=await db.from('clientes').insert({negocio_id:negocioActual.id,nombre,telefono}).select().single();return r.data;}
 async function reservar(){
 const nombre=$('nombre').value.trim(),telefono=$('telefono').value.replace(/\D/g,'');
 const fecha=$('fecha').value,hora=$('hora').value;
 if(!nombre||telefono.length!==10||!fecha||!hora){alert('Completa todo. El celular debe tener 10 dígitos.');return;}
 await asegurarCliente(nombre,telefono);
-const {error}=await db.from('citas').insert({negocio_id:negocioActual.id,servicio_id:$('servicio').value,profesional_id:$('profesional').value||null,cliente_nombre:nombre,cliente_telefono:telefono,fecha,hora});
-if(error){alert('Error: '+error.message);return;}
+const{error}=await db.from('citas').insert({negocio_id:negocioActual.id,servicio_id:$('servicio').value||null,profesional_id:$('profesional').value||null,cliente_nombre:nombre,cliente_telefono:telefono,fecha,hora,estado:'pendiente'});
+if(error){alert('Ese horario no está disponible. Escoge otra hora.');return;}
 const serv=servicios.find(x=>x.id===$('servicio').value);
 const texto=encodeURIComponent(`Hola ${negocioActual.nombre}, soy ${nombre}. Reservé ${serv?serv.nombre:''} el ${fecha} a las ${hora}.`);
-$('msg').innerHTML=`<p>✅ Cita guardada.</p><a href="https://wa.me/57${negocioActual.whatsapp}?text=${texto}" target="_blank"><button>Enviar por WhatsApp</button></a>`;
-}
-async function verSellos(){
-const tel=$('tel-sellos').value.replace(/\D/g,'');
+$('msg').innerHTML=`<p>✅ Cita guardada.</p><a href="https://wa.me/57${negocioActual.whatsapp}?text=${texto}" target="_blank"><button>Enviar por WhatsApp</button></a>`;}
+async function verSellos(){const tel=$('tel-sellos').value.replace(/\D/g,'');
 if(tel.length!==10){$('resultado-sellos').innerHTML='Escribe tu celular de 10 dígitos.';return;}
-const {data}=await db.from('clientes').select('*,negocios(nombre,sellos_para_premio,premio_descripcion)').eq('telefono',tel);
+const{data}=await db.from('clientes').select('*,negocios(nombre,sellos_para_premio,premio_descripcion)').eq('telefono',tel);
 if(!data||!data.length){$('resultado-sellos').innerHTML='<div class="card">Todavía no tienes sellos.</div>';return;}
 let html='';
-for(const c of data){
-const {count}=await db.from('visitas').select('*',{count:'exact',head:true}).eq('cliente_id',c.id);
+for(const c of data){const{count}=await db.from('visitas').select('*',{count:'exact',head:true}).eq('cliente_id',c.id);
 const meta=c.negocios.sellos_para_premio||5,llevo=(count||0)%meta;
 html+=`<div class="card"><h3>${c.negocios.nombre}</h3><p>Llevas <b>${llevo} de ${meta}</b> sellos</p>
 <div class="barra"><div class="relleno" style="width:${llevo/meta*100}%"></div></div>
-<p>🎁 Premio: ${c.negocios.premio_descripcion||''}</p><p><small>Visitas totales: ${count||0}</small></p></div>`;
-}
-$('resultado-sellos').innerHTML=html;
-}
-async function registrarNegocio(){
+<p>🎁 Premio: ${c.negocios.premio_descripcion||''}</p></div>`;}
+$('resultado-sellos').innerHTML=html;}
+  async function registrarNegocio(){
 const datos={nombre:$('r-nombre').value.trim(),tipo:$('r-tipo').value,whatsapp:$('r-whatsapp').value.trim(),direccion:$('r-direccion').value.trim()};
 if(!datos.nombre){alert('Escribe el nombre del negocio.');return;}
-const {data}=await db.auth.getSession();
-if(!data.session){
-localStorage.setItem('negocioPendiente',JSON.stringify(datos));
-alert('Ahora entra con Google. Al volver, tus datos quedan llenos y solo le das crear otra vez.');
-entrarConGoogle();return;
-}
+const{data}=await db.auth.getSession();
+if(!data.session){localStorage.setItem('negocioPendiente',JSON.stringify(datos));
+alert('Ahora entra con Google. Al volver, tus datos quedan llenos.');entrarConGoogle();return;}
 usuarioActual=data.session.user;
 const hasta=new Date(Date.now()+5*86400000).toISOString().slice(0,10);
-const {error}=await db.from('negocios').insert({nombre:datos.nombre,tipo:datos.tipo,whatsapp:datos.whatsapp,direccion:datos.direccion,premio_descripcion:'El sexto servicio gratis',dueno_id:usuarioActual.id,dueno_email:usuarioActual.email,activo:true,suscripcion_hasta:hasta,plan:'Prueba gratis 5 días',ultimo_pago:0});
+const{error}=await db.from('negocios').insert({nombre:datos.nombre,tipo:datos.tipo,whatsapp:datos.whatsapp,direccion:datos.direccion,premio_descripcion:'El sexto servicio gratis',dueno_id:usuarioActual.id,dueno_email:usuarioActual.email,activo:true,suscripcion_hasta:hasta,plan:'Prueba gratis 5 días',ultimo_pago:0});
 if(error){alert('Error: '+error.message);return;}
 localStorage.removeItem('negocioPendiente');
-alert('Negocio registrado: '+datos.nombre+'. Tienes 5 días gratis, hasta el '+hasta);
-mostrarPanel();cargarNegocios();
-}
-function restaurarPendiente(){
-const g=localStorage.getItem('negocioPendiente');if(!g)return;
-const d=JSON.parse(g);
-$('r-nombre').value=d.nombre||'';$('r-tipo').value=d.tipo||'Barbería';
-$('r-whatsapp').value=d.whatsapp||'';$('r-direccion').value=d.direccion||'';
-}
-async function mostrarPanel(){
-$('authBox').style.display='block';
-const caja=$('panelNegocio');
+alert('Negocio registrado. Tienes 5 días gratis, hasta el '+hasta);mostrarPanel();cargarNegocios();}
+function restaurarPendiente(){const g=localStorage.getItem('negocioPendiente');if(!g)return;
+const d=JSON.parse(g);$('r-nombre').value=d.nombre||'';$('r-tipo').value=d.tipo||'Barbería';
+$('r-whatsapp').value=d.whatsapp||'';$('r-direccion').value=d.direccion||'';}
+async function mostrarPanel(){$('authBox').style.display='block';const caja=$('panelNegocio');
 if(!usuarioActual){$('authForm').style.display='block';caja.innerHTML='';return;}
 $('btnSalir').style.display='block';
 if(usuarioActual.email.toLowerCase()===SUPERADMIN){
 $('authForm').style.display='none';miNegocio=null;aplicarTema();
-const {data}=await db.from('negocios').select('*').order('nombre');
+const{data}=await db.from('negocios').select('*').order('nombre');
 caja.innerHTML='<h3>Superadmin: todos los negocios</h3>'+(data||[]).map(n=>{
 let estado='Sin suscripción';
-if(n.suscripcion_hasta){
-const dias=Math.ceil((new Date(n.suscripcion_hasta)-new Date())/86400000);
-estado=(dias>=0?'Vence el '+n.suscripcion_hasta+' (faltan '+dias+' días)':'Venció el '+n.suscripcion_hasta)+(n.plan?' - Plan: '+n.plan:'');
-}
+if(n.suscripcion_hasta){const dias=Math.ceil((new Date(n.suscripcion_hasta)-new Date())/86400000);
+estado=(dias>=0?'Vence el '+n.suscripcion_hasta+' (faltan '+dias+' días)':'Venció el '+n.suscripcion_hasta)+(n.plan?' - Plan: '+n.plan:'');}
 return `<div class="card"><b>${n.nombre}</b> (${n.tipo||''})<br>${n.dueno_email||'sin correo'}<br>
 ${n.activo?'Activo':'<b style="color:red">Apagado, no pagó</b>'}<p>${estado}</p>
-<button class="btnMini ${n.activo?'btnRojo':'btnVerde'}" onclick="cambiarActivo('${n.id}',${!n.activo})">${n.activo?'Apagar negocio':'Prender negocio'}</button>
+<button class="btnMini ${n.activo?'btnRojo':'btnVerde'}" onclick="cambiarActivo('${n.id}',${!n.activo})">${n.activo?'Apagar':'Prender'}</button>
 <button class="btnMini btnNegro" onclick="eliminarNegocio('${n.id}')">🗑️ Eliminar</button><br>
 <button class="btnMini btnVerde" onclick="renovarSuscripcion('${n.id}',30,'Mensual',${PRECIO_MES})">1 mes ${pesos(PRECIO_MES)}</button>
 <button class="btnMini btnAzul" onclick="renovarSuscripcion('${n.id}',180,'6 meses',${PRECIO_6_MESES})">6 meses ${pesos(PRECIO_6_MESES)}</button>
 <button class="btnMini btnMorado" onclick="renovarSuscripcion('${n.id}',365,'12 meses',${PRECIO_12_MESES})">12 meses ${pesos(PRECIO_12_MESES)}</button><br>
-${[1,2,3,4,5].map(d=>`<button class="btnMini btnAmarillo" onclick="renovarSuscripcion('${n.id}',${d},'${d} día${d>1?'s':''} gratis',0)">+${d} gratis</button>`).join('')}
-</div>`;}).join('');
-return;
-}
-const {data}=await db.from('negocios').select('*').eq('dueno_id',usuarioActual.id).maybeSingle();
+${[1,2,3,4,5].map(d=>`<button class="btnMini btnAmarillo" onclick="renovarSuscripcion('${n.id}',${d},'${d} gratis',0)">+${d} gratis</button>`).join('')}</div>`;}).join('');return;}
+const{data}=await db.from('negocios').select('*').eq('dueno_id',usuarioActual.id).maybeSingle();
 miNegocio=data;
-if(!miNegocio){
-$('authForm').style.display='block';
+if(!miNegocio){$('authForm').style.display='block';
 caja.innerHTML='<p>Ya entraste con Google. Ahora registra tu negocio aquí arriba.</p>';
-restaurarPendiente();aplicarTema();return;
-}
-$('authForm').style.display='none';aplicarTema();
-let aviso='';
+restaurarPendiente();aplicarTema();return;}
+$('authForm').style.display='none';aplicarTema();let aviso='';
 if(miNegocio.suscripcion_hasta){
 const dias=Math.ceil((new Date(miNegocio.suscripcion_hasta)-new Date())/86400000);
-if(dias<0&&miNegocio.activo){
-await db.from('negocios').update({activo:false}).eq('id',miNegocio.id);
-miNegocio.activo=false;cargarNegocios();
-}
+if(dias<0&&miNegocio.activo){await db.from('negocios').update({activo:false}).eq('id',miNegocio.id);
+miNegocio.activo=false;cargarNegocios();}
 aviso=`<div class="aviso" style="background:${dias<0?'#fee2e2':dias<=2?'#fef3c7':'#dcfce7'}">
-${dias<0?'Tu suscripción venció el '+miNegocio.suscripcion_hasta+'.':'Tu plan: '+(miNegocio.plan||'Suscripción')+'. Vence el '+miNegocio.suscripcion_hasta+' (te quedan '+dias+' días).'}
-Precios: 1 mes ${pesos(PRECIO_MES)}, 6 meses ${pesos(PRECIO_6_MESES)}, 12 meses ${pesos(PRECIO_12_MESES)}. Para pagar, comunícate con nosotros.</div>`;
-}
-if(!miNegocio.activo){
-caja.innerHTML=aviso+'<h3>'+miNegocio.nombre+'</h3><p style="color:red"><b>Negocio suspendido.</b></p>';return;
-}
+${dias<0?'Tu suscripción venció el '+miNegocio.suscripcion_hasta+'.':'Tu plan: '+(miNegocio.plan||'')+'. Vence el '+miNegocio.suscripcion_hasta+' (te quedan '+dias+' días).'}</div>`;}
+if(!miNegocio.activo){caja.innerHTML=aviso+'<h3>'+miNegocio.nombre+'</h3><p style="color:red"><b>Negocio suspendido.</b></p>';return;}
 const cats=(await db.from('categorias').select('*').eq('negocio_id',miNegocio.id)).data||[];
 const servs=(await db.from('servicios').select('*').eq('negocio_id',miNegocio.id)).data||[];
 const citas=(await db.from('citas').select('*').eq('negocio_id',miNegocio.id).order('fecha',{ascending:false})).data||[];
-caja.innerHTML=aviso+`<h3>${miNegocio.nombre} (${miNegocio.tipo||''})</h3>
+caja.innerHTML=aviso+`<div id="zonaCompartir"></div><h3>${miNegocio.nombre} (${miNegocio.tipo||''})</h3>
 <h4>Mis categorías</h4>
 ${cats.map(c=>`<p>${c.nombre} <button class="btnMini btnRojo" onclick="borrarCategoriaPanel('${c.id}')">Borrar</button></p>`).join('')}
 <input id="p-categoria" placeholder="Categoría nueva"><button onclick="agregarCategoriaPanel()">Agregar categoría</button>
@@ -273,588 +212,184 @@ ${cats.map(c=>`<p>${c.nombre} <button class="btnMini btnRojo" onclick="borrarCat
 ${servs.map(s=>`<p>${s.nombre} - ${pesos(s.precio)} <button class="btnMini btnRojo" onclick="borrarServicioPanel('${s.id}')">Borrar</button></p>`).join('')}
 <input id="p-servicio" placeholder="Servicio nuevo">
 <select id="p-serv-categoria"><option value="">Sin categoría</option>${cats.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('')}</select>
-<input id="p-precio" type="number" placeholder="Precio">
-<button onclick="agregarServicioPanel()">Agregar servicio</button>
-<h4>Mis profesionales</h4>
-<input id="p-pro" placeholder="Nombre del profesional">
-<button onclick="agregarProPanel()">Agregar profesional</button>
-<div id="zonaPromos"></div>
+<input id="p-precio" type="number" placeholder="Precio"><button onclick="agregarServicioPanel()">Agregar servicio</button>
+<h4>Mis profesionales</h4><input id="p-pro" placeholder="Nombre del profesional">
+<button onclick="agregarProPanel()">Agregar profesional</button><div id="zonaPromos"></div>
 <h4>Mis citas</h4>
-${citas.map(c=>`<p>${c.fecha||''} ${c.hora||''} - ${c.cliente_nombre||''} ${c.cliente_telefono||''}
+${citas.map(c=>`<p>${c.fecha||''} ${String(c.hora||'').slice(0,5)} - ${c.cliente_nombre||''} ${c.cliente_telefono||''}
 ${c.estado==='pendiente'?`<button class="btnMini btnVerde" onclick='atender(${JSON.stringify(c)})'>Atendida, sumar sello</button>`:'- '+c.estado}</p>`).join('')||'<p>Sin citas todavía.</p>'}`;
-cargarZonaPromos();
-}
-async function cambiarActivo(id,activo){
-const {error}=await db.from('negocios').update({activo}).eq('id',id);
-if(error){alert('Error: '+error.message);return;}
-mostrarPanel();cargarNegocios();
-}
+pintarCompartir();cargarZonaPromos();}
+async function cambiarActivo(id,activo){const{error}=await db.from('negocios').update({activo}).eq('id',id);
+if(error){alert('Error: '+error.message);return;}mostrarPanel();cargarNegocios();}
 async function eliminarNegocio(id){
 if(!confirm('¿Eliminar este negocio para siempre?'))return;
-if(!confirm('¿Seguro? Esto no se puede deshacer.'))return;
-for(const t of ['visitas','citas','clientes','servicios','profesionales','categorias','promociones'])
+for(const t of['visitas','citas','clientes','servicios','profesionales','categorias','promociones','bloqueos_dia','bloqueos_horario'])
 await db.from(t).delete().eq('negocio_id',id);
-const {error}=await db.from('negocios').delete().eq('id',id);
-if(error){alert('Error: '+error.message);return;}
-alert('Negocio eliminado');mostrarPanel();cargarNegocios();
-}
+const{error}=await db.from('negocios').delete().eq('id',id);
+if(error){alert('Error: '+error.message);return;}alert('Negocio eliminado');mostrarPanel();cargarNegocios();}
 async function renovarSuscripcion(id,dias,plan,precio){
 if(!confirm('¿Renovar '+plan+' por '+pesos(precio)+'?'))return;
-const {data:n}=await db.from('negocios').select('*').eq('id',id).single();
+const{data:n}=await db.from('negocios').select('*').eq('id',id).single();
 let base=new Date();
 if(n.suscripcion_hasta&&new Date(n.suscripcion_hasta)>base)base=new Date(n.suscripcion_hasta);
-base.setDate(base.getDate()+dias);
-const hasta=base.toISOString().slice(0,10);
-const {error}=await db.from('negocios').update({suscripcion_hasta:hasta,plan,ultimo_pago:precio,activo:true}).eq('id',id);
+base.setDate(base.getDate()+dias);const hasta=base.toISOString().slice(0,10);
+const{error}=await db.from('negocios').update({suscripcion_hasta:hasta,plan,ultimo_pago:precio,activo:true}).eq('id',id);
 if(error){alert('Error: '+error.message);return;}
-alert('Suscripción renovada hasta el '+hasta);mostrarPanel();cargarNegocios();
-}
-async function atender(cita){
-negocioActual={id:cita.negocio_id};
+alert('Renovada hasta el '+hasta);mostrarPanel();cargarNegocios();}
+async function atender(cita){negocioActual={id:cita.negocio_id};
 const cliente=await asegurarCliente(cita.cliente_nombre,cita.cliente_telefono);
 await db.from('visitas').insert({negocio_id:cita.negocio_id,cliente_id:cliente.id,servicio_id:cita.servicio_id});
 await db.from('citas').update({estado:'atendida'}).eq('id',cita.id);
-alert('Sello sumado a '+cita.cliente_nombre);mostrarPanel();
-}
+alert('Sello sumado a '+cita.cliente_nombre);mostrarPanel();}
 async function agregarServicioPanel(){
 const nombre=$('p-servicio').value.trim(),precio=Number($('p-precio').value)||0;
 if(!nombre){alert('Escribe el servicio.');return;}
-const {error}=await db.from('servicios').insert({negocio_id:miNegocio.id,nombre,precio,duracion_minutos:45,categoria_id:$('p-serv-categoria').value||null});
-if(error){alert('Error: '+error.message);return;}
-mostrarPanel();
-}
+const{error}=await db.from('servicios').insert({negocio_id:miNegocio.id,nombre,precio,duracion_minutos:120,categoria_id:$('p-serv-categoria').value||null});
+if(error){alert('Error: '+error.message);return;}mostrarPanel();}
 async function borrarServicioPanel(id){await db.from('servicios').delete().eq('id',id);mostrarPanel();}
-async function agregarCategoriaPanel(){
-const nombre=$('p-categoria').value.trim();
-if(!nombre){alert('Escribe la categoría');return;}
-const {error}=await db.from('categorias').insert({negocio_id:miNegocio.id,nombre});
-if(error){alert('Error: '+error.message);return;}
-mostrarPanel();
-}
+async function agregarCategoriaPanel(){const nombre=$('p-categoria').value.trim();
+if(!nombre)return alert('Escribe la categoría');
+const{error}=await db.from('categorias').insert({negocio_id:miNegocio.id,nombre});
+if(error){alert('Error: '+error.message);return;}mostrarPanel();}
 async function borrarCategoriaPanel(id){await db.from('categorias').delete().eq('id',id);mostrarPanel();}
-async function agregarProPanel(){
-const nombre=$('p-pro').value.trim();
-if(!nombre){alert('Escribe el nombre.');return;}
-const {error}=await db.from('profesionales').insert({negocio_id:miNegocio.id,nombre,especialidad:miNegocio.tipo});
-if(error){alert('Error: '+error.message);return;}
-alert('Profesional agregado: '+nombre);mostrarPanel();
-}
-async function cargarZonaPromos(){
-const zona=$('zonaPromos');if(!zona||!miNegocio)return;
+async function agregarProPanel(){const nombre=$('p-pro').value.trim();
+if(!nombre)return alert('Escribe el nombre.');
+const{error}=await db.from('profesionales').insert({negocio_id:miNegocio.id,nombre,especialidad:miNegocio.tipo});
+if(error){alert('Error: '+error.message);return;}alert('Profesional agregado');mostrarPanel();}
+async function cargarZonaPromos(){const zona=$('zonaPromos');if(!zona||!miNegocio)return;
 const servs=(await db.from('servicios').select('*').eq('negocio_id',miNegocio.id)).data||[];
 const promos=(await db.from('promociones').select('*').eq('negocio_id',miNegocio.id)).data||[];
 const clientes=(await db.from('clientes').select('*').eq('negocio_id',miNegocio.id)).data||[];
-zona.innerHTML='<h4>🎁 Hacer promoción</h4><p>Marca los servicios que quieres juntar:</p>'+
+zona.innerHTML='<h4>🎁 Hacer promoción</h4>'+
 servs.map(s=>`<label style="display:block;padding:8px"><input type="checkbox" class="promo-serv" style="width:auto" data-nombre="${s.nombre}" data-precio="${s.precio}" onchange="sumarPromo()"> ${s.nombre} - ${pesos(s.precio)}</label>`).join('')+
-'<p id="promo-suma"><b>Precio normal: $0</b></p>'+
-'<input id="promo-nombre" placeholder="Nombre de la promoción">'+
-'<input id="promo-precio" type="number" placeholder="Precio con descuento" oninput="sumarPromo()">'+
-'<p id="promo-descuento"></p>'+
-'<button class="btnVerde" onclick="guardarPromo()">Guardar promoción</button><h4>Mis promociones</h4>'+
+'<p id="promo-suma"><b>Precio normal: $0</b></p><input id="promo-nombre" placeholder="Nombre de la promoción">'+
+'<input id="promo-precio" type="number" placeholder="Precio con descuento"><button class="btnVerde" onclick="guardarPromo()">Guardar promoción</button><h4>Mis promociones</h4>'+
 (promos.map(p=>`<div class="card"><b>${p.nombre}</b><br>${p.servicios||''}<br>Antes ${pesos(p.precio_original)} - <b>Ahora ${pesos(p.precio_promo)}</b><br>
 <button class="btnMini btnRojo" onclick="borrarPromo('${p.id}')">Borrar</button>
-<p><b>Enviar a mis clientes:</b></p>
-${clientes.map(c=>`<a href="https://wa.me/57${c.telefono}?text=${encodeURIComponent('Hola '+c.nombre+', en '+miNegocio.nombre+' tenemos esta promoción: '+p.nombre+' por solo '+pesos(p.precio_promo)+'. ¡Te esperamos!')}" target="_blank"><button class="btnMini btnVerde">WhatsApp a ${c.nombre}</button></a>`).join('')||'<p>Sin clientes todavía.</p>'}
-</div>`).join('')||'<p>Todavía no tienes promociones.</p>');
-}
-function sumarPromo(){
-let total=0;
+${clientes.map(c=>`<a href="https://wa.me/57${c.telefono}?text=${encodeURIComponent('Hola '+c.nombre+', en '+miNegocio.nombre+': '+p.nombre+' por '+pesos(p.precio_promo))}" target="_blank"><button class="btnMini btnVerde">WhatsApp a ${c.nombre}</button></a>`).join('')}</div>`).join('')||'<p>Sin promociones.</p>');}
+function sumarPromo(){let total=0;
 document.querySelectorAll('.promo-serv:checked').forEach(c=>total+=Number(c.dataset.precio));
-$('promo-suma').innerHTML='<b>Precio normal: '+pesos(total)+'</b>';
-const precio=Number($('promo-precio').value)||0;
-$('promo-descuento').textContent=(total&&precio&&precio<total)?'Descuento: '+Math.round((1-precio/total)*100)+'% menos':'';
-return total;
-}
-async function guardarPromo(){
-const marcados=[...document.querySelectorAll('.promo-serv:checked')];
+$('promo-suma').innerHTML='<b>Precio normal: '+pesos(total)+'</b>';return total;}
+async function guardarPromo(){const marcados=[...document.querySelectorAll('.promo-serv:checked')];
 const nombre=$('promo-nombre').value.trim(),precio=Number($('promo-precio').value)||0;
-if(!marcados.length){alert('Marca al menos un servicio.');return;}
-if(!nombre||!precio){alert('Escribe nombre y precio con descuento.');return;}
-const {error}=await db.from('promociones').insert({negocio_id:miNegocio.id,nombre,servicios:marcados.map(c=>c.dataset.nombre).join(' + '),precio_original:sumarPromo(),precio_promo:precio,activa:true});
-if(error){alert('Error: '+error.message);return;}
-alert('Promoción guardada: '+nombre);cargarZonaPromos();
-}
-async function borrarPromo(id){
-if(!confirm('¿Borrar esta promoción?'))return;
-await db.from('promociones').delete().eq('id',id);cargarZonaPromos();
-}
-db.auth.onAuthStateChange((event,session)=>{
-if(session){usuarioActual=session.user;entrarCliente();mostrarPanel();}
-});
-db.auth.getSession().then(({data})=>{
-if(data.session){usuarioActual=data.session.user;entrarCliente();mostrarPanel();}
-});
+if(!marcados.length||!nombre||!precio)return alert('Marca servicios y escribe nombre y precio.');
+const{error}=await db.from('promociones').insert({negocio_id:miNegocio.id,nombre,servicios:marcados.map(c=>c.dataset.nombre).join(' + '),precio_original:sumarPromo(),precio_promo:precio,activa:true});
+if(error){alert('Error: '+error.message);return;}alert('Promoción guardada');cargarZonaPromos();}
+async function borrarPromo(id){await db.from('promociones').delete().eq('id',id);cargarZonaPromos();}
+function enlaceNegocio(id){return location.origin+location.pathname+'?negocio='+id;}
+async function compartirNegocio(id,nombre){const enlace=enlaceNegocio(id);
+const texto='Reserva tu cita en '+nombre+' y junta tus sellos: '+enlace;
+if(navigator.share){try{await navigator.share({title:nombre,text:texto,url:enlace});return;}catch(e){}}
+window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank');}
+async function copiarEnlace(id){try{await navigator.clipboard.writeText(enlaceNegocio(id));alert('Enlace copiado.');}
+catch(e){prompt('Copia tu enlace:',enlaceNegocio(id));}}
+function pintarCompartir(){const zona=$('zonaCompartir');if(!zona||!miNegocio)return;
+const enlace=enlaceNegocio(miNegocio.id);
+const qr='https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data='+encodeURIComponent(enlace);
+zona.innerHTML='<h4>📲 Compartir mi negocio</h4><div class="card" style="text-align:center">'+
+'<img src="'+qr+'" style="width:220px;height:220px;border-radius:16px">'+
+'<p style="text-align:center"><b>'+miNegocio.nombre+'</b><br><small>Escanea y reserva tu cita</small></p>'+
+'<input readonly value="'+enlace+'" onclick="this.select()">'+
+'<button onclick="compartirNegocio(\''+miNegocio.id+'\',\''+miNegocio.nombre.replace(/'/g,"\\'")+'\')">📲 Compartir</button>'+
+'<button class="btnMini btnAzul" onclick="copiarEnlace(\''+miNegocio.id+'\')">Copiar enlace</button></div>';}
+(async()=>{const id=new URLSearchParams(location.search).get('negocio');if(!id)return;
+const{data:n}=await db.from('negocios').select('*').eq('id',id).maybeSingle();if(!n)return;
+entrarCliente();$('negocios').style.display='none';abrirNegocio(n);})();
+setInterval(()=>{if(!usuarioActual)return;
+const b=document.querySelectorAll('nav button');
+if(usuarioActual.email.toLowerCase()===SUPERADMIN){
+if(b[1])b[1].style.display='none';if(b[2])b[2].style.display='none';
+$('btnSoyNegocio').style.display='none';return;}
+if(b[0])b[0].style.display='none';$('btnSoyNegocio').style.display='none';
+if(!new URLSearchParams(location.search).get('negocio'))$('vista-negocios').classList.add('oculto');},400);
+db.auth.onAuthStateChange((e,s)=>{if(s){usuarioActual=s.user;entrarCliente();mostrarPanel();}});
+db.auth.getSession().then(({data})=>{if(data.session){usuarioActual=data.session.user;entrarCliente();mostrarPanel();}});
 cargarNegocios();
 </script>
-  <script>
-// Superadmin sin Mis sellos ni Mi negocio
-setInterval(()=>{
-  if(usuarioActual&&usuarioActual.email.toLowerCase()===SUPERADMIN){
-    const botones=document.querySelectorAll('nav button');
-    if(botones[1])botones[1].style.display='none';
-    if(botones[2])botones[2].style.display='none';
-    const soy=document.getElementById('btnSoyNegocio');
-    if(soy)soy.style.display='none';
-    const sellos=document.getElementById('vista-sellos');
-    if(sellos)sellos.classList.add('oculto');
-    if(botones[0]&&!botones[0].dataset.super){
-      botones[0].dataset.super='1';
-      botones[0].onclick=()=>{cerrarAuth();mostrar('negocios',botones[0]);};
-    }
-  }
-},400);
-  </script>
-  <script>
-// Fidelización: clientes, sellos y premio que escoge el dueño
-async function cargarFidelizacion(){
-  const zona=document.getElementById('zonaFidelizacion');
-  if(!zona||!miNegocio)return;
-  const meta=miNegocio.sellos_para_premio||5;
-  const opciones=(miNegocio.opciones_premio||miNegocio.premio_descripcion||'Servicio gratis')
-    .split('|').map(x=>x.trim()).filter(Boolean);
-  const {data:clientes}=await db.from('clientes').select('*')
-    .eq('negocio_id',miNegocio.id).order('nombre');
-  let tarjetas='';
-  for(const c of (clientes||[])){
-    const {count}=await db.from('visitas').select('*',{count:'exact',head:true})
-      .eq('cliente_id',c.id);
-    const sellos=Math.max(0,(count||0)-((c.premios_reclamados||0)*meta));
-    const llenos=Math.min(sellos,meta);
-    const circulos=Array.from({length:meta},(_,i)=>
-      '<span style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;margin:3px;font-size:18px;background:'+(i<llenos?'linear-gradient(135deg,#ec4899,#a855f7)':'#fce7f3')+';color:'+(i<llenos?'#fff':'#be185d')+'">'+(i<llenos?'★':'☆')+'</span>').join('');
-    tarjetas+='<div class="card"><b>'+c.nombre+'</b><br>'+c.telefono+
-      '<div style="text-align:center;margin:10px 0">'+circulos+'</div>'+
-      '<p style="text-align:center">Lleva <b>'+llenos+' de '+meta+'</b> sellos'+
-      ((c.premios_reclamados||0)?' - Premios reclamados: '+c.premios_reclamados:'')+'</p>'+
-      (sellos>=meta
-        ?'
-       <script>
-// Enlace y QR propio de cada negocio
-function enlaceNegocio(id){
-  return location.origin+location.pathname+'?negocio='+id;
-}
-async function compartirNegocio(id,nombre){
-  const enlace=enlaceNegocio(id);
-  const texto='Reserva tu cita en '+nombre+' y junta tus sellos para ganar tu premio: '+enlace;
-  if(navigator.share){
-    try{await navigator.share({title:nombre,text:texto,url:enlace});return;}catch(e){}
-  }
-  window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank');
-}
-async function copiarEnlace(id){
-  try{
-    await navigator.clipboard.writeText(enlaceNegocio(id));
-    alert('Enlace copiado. Pégalo donde quieras compartirlo.');
-  }catch(e){prompt('Copia tu enlace:',enlaceNegocio(id));}
-}
-// Si el cliente entra por QR o enlace, abrir directo su negocio
-(async ()=>{
-  const id=new URLSearchParams(location.search).get('negocio');
-  if(!id)return;
-  const {data:n}=await db.from('negocios').select('*').eq('id',id).maybeSingle();
-  if(!n)return;
-  entrarCliente();
-  document.getElementById('negocios').style.display='none';
-  abrirNegocio(n);
-})();
-// Zona para compartir en el panel del dueño
-function pintarCompartir(){
-  const zona=document.getElementById('zonaCompartir');
-  if(!zona||!miNegocio)return;
-  const enlace=enlaceNegocio(miNegocio.id);
-  const qr='https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data='+encodeURIComponent(enlace);
-  zona.innerHTML='<h4>📲 Compartir mi negocio</h4>'+
-  '<div class="card" style="text-align:center">'+
-  '<p style="text-align:center">Este es tu código QR. Imprímelo y pégalo en tu negocio, o compártelo por WhatsApp. Tu cliente lo escanea y entra directo a reservar contigo.</p>'+
-  '<img src="'+qr+'" alt="QR de mi negocio" style="width:220px;height:220px;border-radius:16px">'+
-  '<p style="text-align:center"><b>'+miNegocio.nombre+'</b><br><small>Escanea y reserva tu cita</small></p>'+
-  '<input readonly value="'+enlace+'" onclick="this.select()">'+
-  '<button onclick="compartirNegocio(\''+miNegocio.id+'\',\''+miNegocio.nombre.replace(/'/g,"\\'")+'\')">📲 Compartir a mis clientes</button>'+
-  '<a href="https://wa.me/?text='+encodeURIComponent('Reserva tu cita en '+miNegocio.nombre+' y junta tus sellos para ganar tu premio: '+enlace)+'" target="_blank"><button class="btnVerde">Enviar por WhatsApp</button></a>'+
-  '<button class="btnMini btnAzul" onclick="copiarEnlace(\''+miNegocio.id+'\')">Copiar enlace</button> '+
-  '<a href="'+qr+'" download="qr-'+miNegocio.nombre+'.png" target="_blank"><button class="btnMini btnNegro">Descargar QR</button></a>'+
-  '</div>';
-}
-setInterval(()=>{
-  const p=document.getElementById('panelNegocio');
-  if(p&&miNegocio&&miNegocio.activo&&!document.getElementById('zonaCompartir')){
-    const div=document.createElement('div');
-    div.id='zonaCompartir';
-    p.prepend(div);
-    pintarCompartir();
-  }
-  // Botón compartir en cada negocio de la lista
-  document.querySelectorAll('#negocios .card button').forEach(b=>{
-    const oc=b.getAttribute('onclick')||'';
-    if(oc.includes('abrirNegocio')&&!b.dataset.conCompartir){
-      b.dataset.conCompartir='1';
-      try{
-        const n=JSON.parse(oc.slice(oc.indexOf('{'),oc.lastIndexOf('}')+1));
-        const btn=document.createElement('button');
-        btn.textContent='📲 Compartir este negocio';
-        btn.className='btnMini btnAzul';
-        btn.onclick=()=>compartirNegocio(n.id,n.nombre);
-        b.after(btn);
-      }catch(e){}
-    }
-  });
-},700);
-</script>
-  <script>
-// Las pestañas de arriba cierran el panel y muestran su pantalla
-function mostrar(v,btn){
-  cerrarAuth();
-  ['negocios','sellos'].forEach(x=>
-    document.getElementById('vista-'+x).classList.toggle('oculto',x!==v));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('activo'));
-  if(btn)btn.classList.add('activo');
-  window.scrollTo({top:0,behavior:'smooth'});
-  if(v==='sellos'&&!document.getElementById('resultado-sellos').innerHTML){
-    document.getElementById('resultado-sellos').innerHTML=
-      '<div class="card">Escribe tu celular y aquí te sale tu tarjeta de sellos.</div>';
-  }
-}
-  </script>
-  <script>
-// El dueño no ve la lista de todos los negocios, solo superadmin y clientes
-setInterval(()=>{
-  if(!usuarioActual)return;
-  const esSuper=usuarioActual.email.toLowerCase()===SUPERADMIN;
-  if(esSuper)return;
-  const botones=document.querySelectorAll('nav button');
-  if(botones[0])botones[0].style.display='none';
-  const soy=document.getElementById('btnSoyNegocio');
-  if(soy)soy.style.display='none';
-  if(!new URLSearchParams(location.search).get('negocio')){
-    document.getElementById('vista-negocios').classList.add('oculto');
-  }
-},400);
-  </script>
-  <script>
-// Tema barbería: negro, azul, verde y blanco
-setInterval(()=>{
-  if(!miNegocio)return;
-  const esBarberia=(miNegocio.tipo||'').toLowerCase().includes('barber');
-  if(!esBarberia)return;
-  if(document.getElementById('temaBarberia'))return;
-  const estilo=document.createElement('style');
-  estilo.id='temaBarberia';
-  estilo.textContent=`
-    nav button.activo{background:linear-gradient(135deg,#0f172a,#1d4ed8)!important;color:#fff!important}
-    #vista-sellos h2{color:#0f172a!important}
-    #vista-sellos .card{border:2px solid #1d4ed8!important}
-    #vista-sellos button{background:linear-gradient(135deg,#16a34a,#1d4ed8)!important;color:#fff!important}
-    #vista-sellos input{border-color:#94a3b8!important}
-    #authBox button{background:linear-gradient(135deg,#0f172a,#1d4ed8)!important}
-    #authBox .btnVerde{background:linear-gradient(135deg,#16a34a,#15803d)!important}
-    #authBox .btnRojo{background:#dc2626!important}
-    #authBox .btnAzul{background:linear-gradient(135deg,#2563eb,#1d4ed8)!important}
-    #authBox .btnNegro{background:#0f172a!important}
-    #authBox h3,#authBox h4{color:#0f172a!important}
-    #authBox .card{border:1.5px solid #cbd5e1!important}
-  `;
-  document.head.appendChild(estilo);
-},500);
-  </script>
-  <script>
-// Horas ocupadas tachadas y mensaje bonito si hay choque
-const alertaOriginal=window.alert;
-window.alert=function(msg){
-  if(String(msg).includes('citas_sin_choque')||String(msg).includes('duplicate key')){
-    msg='Ese horario ya está ocupado. Escoge otra hora.';
-  }
-  alertaOriginal(msg);
-};
-function normalizarHora(h){
-  return String(h||'').slice(0,5);
-}
-async function marcarHorasOcupadas(){
-  const fechaInput=document.querySelector('input[type="date"]');
-  if(!fechaInput||!fechaInput.value)return;
-  const selects=[...document.querySelectorAll('select')];
-  const selectHora=selects.find(s=>[...s.options].some(o=>/^\d{1,2}:\d{2}/.test(o.value||o.textContent.trim())));
-  if(!selectHora)return;
-  const selectProfesional=selects.find(s=>s!==selectHora&&
-    [...s.options].some(o=>/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(o.value)));
-  let consulta=db.from('citas').select('hora,profesional_id,negocio_id,estado')
-    .eq('fecha',fechaInput.value).neq('estado','cancelada');
-  const negocioId=new URLSearchParams(location.search).get('negocio');
-  if(selectProfesional&&selectProfesional.value){
-    consulta=consulta.eq('profesional_id',selectProfesional.value);
-  }else if(negocioId){
-    consulta=consulta.eq('negocio_id',negocioId);
-  }
-  const {data}=await consulta;
-  const ocupadas=new Set((data||[]).map(c=>normalizarHora(c.hora)));
-  [...selectHora.options].forEach(o=>{
-    const hora=normalizarHora(o.value||o.textContent);
-    if(!/^\d{2}:\d{2}$/.test(hora))return;
-    const ocupada=ocupadas.has(hora);
-    o.disabled=ocupada;
-    o.textContent=hora+(ocupada?' - Ocupada':'');
-    if(ocupada&&selectHora.value===o.value)selectHora.value='';
-  });
-}
-document.addEventListener('change',e=>{
-  if(e.target.matches('input[type="date"],select'))marcarHorasOcupadas();
-});
-setInterval(marcarHorasOcupadas,3000);
-  </script>
-  <script>
-// El dueño también crea citas
+<script>
+// Bolitas del dueño: nueva cita, bloquear día y almuerzo. Citas de 2 horas.
 (function(){
-  const btn=document.createElement('button');
-  btn.textContent='➕ Nueva cita';
-  btn.style.cssText='position:fixed;right:16px;bottom:86px;z-index:9998;background:#111;color:#fff;border:0;border-radius:999px;padding:13px 18px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none';
-  document.body.appendChild(btn);
-
-  const modal=document.createElement('div');
-  modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px';
-  modal.innerHTML=`
-  <div style="background:#fff;width:100%;max-width:420px;border-radius:18px;padding:20px;max-height:92vh;overflow:auto">
-    <h3 style="margin:0 0 14px">Nueva cita</h3>
-    <label>Nombre del cliente</label>
-    <input id="nc-nombre" placeholder="Ej: Juan Pérez" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
-    <label>Teléfono</label>
-    <input id="nc-telefono" inputmode="tel" placeholder="3001234567" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
-    <label>Profesional</label>
-    <select id="nc-profesional" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px"></select>
-    <label>Fecha</label>
-    <input id="nc-fecha" type="date" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
-    <label>Hora</label>
-    <select id="nc-hora" style="width:100%;padding:12px;margin:6px 0 16px;border:1px solid #ddd;border-radius:10px"></select>
-    <button id="nc-guardar" style="width:100%;padding:14px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:700">Guardar cita</button>
-    <button id="nc-cerrar" style="width:100%;padding:12px;border:0;background:none">Cancelar</button>
-  </div>`;
-  document.body.appendChild(modal);
-
-  const $=id=>document.getElementById(id);
-  const negocio=()=>{try{return miNegocio}catch(e){return null}};
-
-  for(let h=7;h<=20;h++){
-    ['00','30'].forEach(m=>{
-      const hora=String(h).padStart(2,'0')+':'+m;
-      $('nc-hora').innerHTML+=`<option value="${hora}">${hora}</option>`;
-    });
-  }
-  $('nc-fecha').value=new Date().toISOString().slice(0,10);
-
-  async function cargarProfesionales(){
-    const n=negocio(); if(!n)return;
-    const {data}=await db.from('profesionales').select('*').eq('negocio_id',n.id);
-    $('nc-profesional').innerHTML=(data||[]).map(p=>
-      `<option value="${p.id}">${p.nombre||'Profesional'}</option>`).join('')
-      ||'<option value="">Sin profesional</option>';
-    marcarOcupadas();
-  }
-
-  async function marcarOcupadas(){
-    const n=negocio(); if(!n||!$('nc-fecha').value)return;
-    let q=db.from('citas').select('hora').eq('negocio_id',n.id)
-      .eq('fecha',$('nc-fecha').value).neq('estado','cancelada');
-    if($('nc-profesional').value)q=q.eq('profesional_id',$('nc-profesional').value);
-    const {data}=await q;
-    const ocupadas=new Set((data||[]).map(c=>String(c.hora).slice(0,5)));
-    [...$('nc-hora').options].forEach(o=>{
-      o.disabled=ocupadas.has(o.value);
-      o.textContent=o.value+(o.disabled?' - Ocupada':'');
-    });
-  }
-
-  btn.onclick=async()=>{modal.style.display='flex';await cargarProfesionales();};
-  $('nc-cerrar').onclick=()=>modal.style.display='none';
-  $('nc-fecha').onchange=marcarOcupadas;
-  $('nc-profesional').onchange=marcarOcupadas;
-
-  $('nc-guardar').onclick=async()=>{
-    const n=negocio();
-    const nombre=$('nc-nombre').value.trim();
-    if(!nombre)return alert('Escribe el nombre del cliente');
-    // Detecta cómo se llaman las columnas en tu tabla
-    const {data:ejemplo}=await db.from('citas').select('*').limit(1);
-    const cols=ejemplo&&ejemplo[0]?Object.keys(ejemplo[0]):[];
-    const buscar=(...palabras)=>cols.find(c=>palabras.some(p=>c.includes(p)));
-    const payload={
-      negocio_id:n.id,
-      profesional_id:$('nc-profesional').value||null,
-      fecha:$('nc-fecha').value,
-      hora:$('nc-hora').value,
-      estado:'confirmada'
-    };
-    const colNombre=buscar('cliente_nombre','nombre_cliente','nombre');
-    const colTel=buscar('telefono','celular','whatsapp');
-    if(colNombre)payload[colNombre]=nombre;
-    if(colTel)payload[colTel]=$('nc-telefono').value.trim();
-    const {error}=await db.from('citas').insert(payload);
-    if(error)return alert('No se pudo guardar: '+error.message);
-    alert('Cita creada ✅');
-    location.reload();
-  };
-
-  setInterval(()=>{btn.style.display=negocio()?'block':'none'},1000);
-})();
-  </script>
-  <script>
-// ===== Estilo Pro: citas del dueño + 2 horas + día bloqueado + almuerzo =====
-(function(){
-  const $=id=>document.getElementById(id);
-  const negocio=()=>{try{return miNegocio}catch(e){return null}};
-  const aMin=h=>{const[a,b]=String(h).slice(0,5).split(':');return(+a)*60+(+b)};
-  const aHora=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
-  const estiloBtn='position:fixed;right:16px;z-index:9998;color:#fff;border:0;border-radius:999px;padding:13px 18px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none';
-
-  const btnCita=document.createElement('button');
-  btnCita.textContent='➕ Nueva cita';
-  btnCita.style.cssText=estiloBtn+'bottom:86px;background:#111';
-  const btnDia=document.createElement('button');
-  btnDia.textContent='🚫 Bloquear día';
-  btnDia.style.cssText=estiloBtn+'bottom:140px;background:#b91c1c';
-  const btnAlmuerzo=document.createElement('button');
-  btnAlmuerzo.textContent='🍽️ Almuerzo';
-  btnAlmuerzo.style.cssText=estiloBtn+'bottom:194px;background:#d97706';
-  document.body.append(btnCita,btnDia,btnAlmuerzo);
-
-  const modal=document.createElement('div');
-  modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px';
-  modal.innerHTML=`
-  <div style="background:#fff;width:100%;max-width:420px;border-radius:18px;padding:20px;max-height:92vh;overflow:auto">
-    <h3 style="margin:0 0 14px">Nueva cita (dura 2 horas)</h3>
-    <label>Nombre del cliente</label>
-    <input id="nc-nombre" placeholder="Ej: Juan Pérez" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
-    <label>Teléfono</label>
-    <input id="nc-telefono" inputmode="tel" placeholder="3001234567" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
-    <label>Profesional</label>
-    <select id="nc-profesional" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px"></select>
-    <label>Fecha</label>
-    <input id="nc-fecha" type="date" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
-    <label>Hora de inicio</label>
-    <select id="nc-hora" style="width:100%;padding:12px;margin:6px 0 16px;border:1px solid #ddd;border-radius:10px"></select>
-    <button id="nc-guardar" style="width:100%;padding:14px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:700">Guardar cita</button>
-    <button id="nc-cerrar" style="width:100%;padding:12px;border:0;background:none">Cancelar</button>
-  </div>`;
-  document.body.appendChild(modal);
-
-  for(let h=7;h<=20;h++)['00','30'].forEach(m=>{
-    const hora=String(h).padStart(2,'0')+':'+m;
-    $('nc-hora').innerHTML+=`<option value="${hora}">${hora}</option>`;
-  });
-  $('nc-fecha').value=new Date().toISOString().slice(0,10);
-
-  async function aplicar(selectHora,fecha,negocioId,profesionalId){
-    if(!selectHora||!fecha||!negocioId)return;
-    let qCitas=db.from('citas').select('hora').eq('negocio_id',negocioId)
-      .eq('fecha',fecha).neq('estado','cancelada');
-    if(profesionalId)qCitas=qCitas.eq('profesional_id',profesionalId);
-    const [{data:dia},{data:citas},{data:bloqueos}]=await Promise.all([
-      db.from('bloqueos_dia').select('id').eq('negocio_id',negocioId).eq('fecha',fecha).maybeSingle(),
-      qCitas,
-      db.from('bloqueos_horario').select('*').eq('negocio_id',negocioId)
-        .or('fecha.is.null,fecha.eq.'+fecha)
-    ]);
-    const bloqueadas=new Map();
-    const bloquear2h=(inicio,etiqueta)=>{[-60,0,60].forEach(d=>bloqueadas.set(aHora(aMin(inicio)+d),etiqueta));
-    };
-    (citas||[]).forEach(c=>bloquear2h(c.hora,'Ocupada'));
-    (bloqueos||[]).forEach(b=>bloquear2h(b.hora_inicio,'Almuerzo'));
-    [...selectHora.options].forEach(o=>{
-      const hora=String(o.value||'').slice(0,5);
-      if(!/^\d{2}:\d{2}$/.test(hora))return;
-      if(dia){o.disabled=true;o.textContent=hora+' - No laborable';}
-      else if(bloqueadas.has(hora)){o.disabled=true;o.textContent=hora+' - '+bloqueadas.get(hora);}
-      else{o.disabled=false;o.textContent=hora;}
-    });
-  }
-  async function revisar(){
-    const n=negocio();
-    if(n&&$('nc-fecha').value)
-      aplicar($('nc-hora'),$('nc-fecha').value,n.id,$('nc-profesional').value);
-    const negocioId=(n&&n.id)||new URLSearchParams(location.search).get('negocio');
-    const fechaC=[...document.querySelectorAll('input[type="date"]')]
-      .find(i=>i.id!=='nc-fecha'&&i.value);
-    const selects=[...document.querySelectorAll('select')]
-      .filter(s=>s.id!=='nc-hora'&&s.id!=='nc-profesional');
-    const horaC=selects.find(s=>[...s.options].some(o=>/^\d{1,2}:\d{2}/.test(o.value||'')));
-    const profC=selects.find(s=>s!==horaC&&[...s.options]
-      .some(o=>/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(o.value)));
-    if(fechaC&&horaC&&negocioId)
-      aplicar(horaC,fechaC.value,negocioId,profC?profC.value:null);
-  }
-  setInterval(revisar,900);
-  document.addEventListener('change',revisar);
-  btnCita.onclick=async()=>{
-    modal.style.display='flex';
-    const {data}=await db.from('profesionales').select('*').eq('negocio_id',negocio().id);
-    $('nc-profesional').innerHTML=(data||[]).map(p=>
-      `<option value="${p.id}">${p.nombre||'Profesional'}</option>`).join('')
-      ||'<option value="">Sin profesional</option>';
-    revisar();
-  };
-  $('nc-cerrar').onclick=()=>modal.style.display='none';
-  $('nc-guardar').onclick=async()=>{
-    const nombre=$('nc-nombre').value.trim();
-    if(!nombre)return alert('Escribe el nombre del cliente');
-    const {data:ej}=await db.from('citas').select('*').limit(1);
-    const cols=ej&&ej[0]?Object.keys(ej[0]):[];
-    const buscar=(...p)=>cols.find(c=>p.some(x=>c.includes(x)));
-    const payload={negocio_id:negocio().id,
-      profesional_id:$('nc-profesional').value||null,
-      fecha:$('nc-fecha').value,hora:$('nc-hora').value,estado:'confirmada'};
-    const cn=buscar('cliente_nombre','nombre_cliente','nombre');
-    const ct=buscar('telefono','celular','whatsapp');
-    if(cn)payload[cn]=nombre;
-    if(ct)payload[ct]=$('nc-telefono').value.trim();
-    const {error}=await db.from('citas').insert(payload);
-    if(error)return alert(error.message);
-    alert('Cita creada ✅');location.reload();
-  };
-  btnDia.onclick=async()=>{
-    const hoy=new Date().toISOString().slice(0,10);
-    const fecha=prompt('¿Qué día no se trabaja? Así: 2026-12-31',hoy);
-    if(!fecha)return;
-    const {data:existe}=await db.from('bloqueos_dia').select('id')
-      .eq('negocio_id',negocio().id).eq('fecha',fecha).maybeSingle();
-    if(existe){
-      if(!confirm('Ese día ya está bloqueado. ¿Desbloquearlo?'))return;
-      await db.from('bloqueos_dia').delete().eq('id',existe.id);
-      alert('Día desbloqueado ✅');
-    }else{
-      const {error}=await db.from('bloqueos_dia')
-        .insert({negocio_id:negocio().id,fecha:fecha});
-      alert(error?error.message:'Día bloqueado 🚫');
-    }
-    revisar();
-  };
-  btnAlmuerzo.onclick=async()=>{
-    const hora=prompt('¿A qué hora empieza el almuerzo? Dura 2 horas. Así: 12:00','12:00');
-    if(!hora)return;
-    const todos=confirm('Aceptar = bloquear TODOS los días. Cancelar = solo un día.');
-    let fecha=null;
-    if(!todos){
-      fecha=prompt('¿Qué día? Así: 2026-12-31',new Date().toISOString().slice(0,10));
-      if(!fecha)return;
-    }
-    let q=db.from('bloqueos_horario').select('id')
-      .eq('negocio_id',negocio().id).eq('hora_inicio',hora);
-    q=fecha?q.eq('fecha',fecha):q.is('fecha',null);
-    const {data:existe}=await q.maybeSingle();
-    if(existe){
-      if(!confirm('Ese almuerzo ya está bloqueado. ¿Quitarlo?'))return;
-      await db.from('bloqueos_horario').delete().eq('id',existe.id);
-      alert('Almuerzo desbloqueado ✅');
-    }else{
-      const {error}=await db.from('bloqueos_horario')
-        .insert({negocio_id:negocio().id,fecha:fecha,hora_inicio:hora,tipo:'almuerzo'});
-      alert(error?error.message:'Almuerzo bloqueado 🍽️ '+hora+' a '+aHora(aMin(hora)+120));
-    }
-    revisar();
-  };
-  setInterval(()=>{
-    const mostrar=negocio()?'block':'none';
-    btnCita.style.display=mostrar;
-    btnDia.style.display=mostrar;
-    btnAlmuerzo.style.display=mostrar;
-  },1000);
+const $=id=>document.getElementById(id);
+const aMin=h=>{const[a,b]=String(h).slice(0,5).split(':');return(+a)*60+(+b)};
+const aHora=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const estiloBtn='position:fixed;bottom:78px;left:auto!important;width:44px!important;height:44px!important;max-width:44px;margin:0!important;transform:none!important;z-index:9998;color:#fff;border:0;border-radius:50%;padding:0;font-size:19px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none';
+const btnCita=document.createElement('button');btnCita.textContent='➕';
+btnCita.style.cssText=estiloBtn+'right:16px;background:#111';
+const btnDia=document.createElement('button');btnDia.textContent='🚫';
+btnDia.style.cssText=estiloBtn+'right:68px;background:#b91c1c';
+const btnAlmuerzo=document.createElement('button');btnAlmuerzo.textContent='🍽️';
+btnAlmuerzo.style.cssText=estiloBtn+'right:120px;background:#d97706';
+document.body.append(btnCita,btnDia,btnAlmuerzo);
+const modal=document.createElement('div');
+modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px';
+modal.innerHTML=`<div style="background:#fff;width:100%;max-width:420px;border-radius:18px;padding:20px;max-height:92vh;overflow:auto">
+<h3>Nueva cita (dura 2 horas)</h3>
+<label>Nombre del cliente</label><input id="nc-nombre" placeholder="Ej: Juan Pérez">
+<label>Teléfono</label><input id="nc-telefono" inputmode="tel" maxlength="10">
+<label>Profesional</label><select id="nc-profesional"></select>
+<label>Fecha</label><input id="nc-fecha" type="date">
+<label>Hora de inicio</label><select id="nc-hora"></select>
+<button id="nc-guardar" style="background:#111">Guardar cita</button>
+<button id="nc-cerrar" style="background:none;color:#111">Cancelar</button></div>`;
+document.body.appendChild(modal);
+for(let h=7;h<=20;h++){const hora=String(h).padStart(2,'0')+':00';
+$('nc-hora').innerHTML+='<option value="'+hora+'">'+hora+'</option>';}
+$('nc-fecha').value=new Date().toISOString().slice(0,10);
+async function aplicar(selectHora,fecha,negocioId,profesionalId){
+if(!selectHora||!fecha||!negocioId)return;
+let q=db.from('citas').select('hora').eq('negocio_id',negocioId).eq('fecha',fecha).neq('estado','cancelada');
+if(profesionalId)q=q.eq('profesional_id',profesionalId);
+const[{data:dia},[STRIPPED] Promise.all([
+db.from('bloqueos_dia').select('id').eq('negocio_id',negocioId).eq('fecha',fecha).maybeSingle(),q,
+db.from('bloqueos_horario').select('*').eq('negocio_id',negocioId).or('fecha.is.null,fecha.eq.'+fecha)]);
+const bloqueadas=new Map();
+const bloquear2h=(inicio,et)=>{[-60,0,60].forEach(d=>bloqueadas.set(aHora(aMin(inicio)+d),et));};
+(citas||[]).forEach(c=>bloquear2h(c.hora,'Ocupada'));
+(bloqueos||[]).forEach(b=>bloquear2h(b.hora_inicio,'Almuerzo'));
+[...selectHora.options].forEach(o=>{const hora=String(o.value||'').slice(0,5);
+if(!/^\d{2}:\d{2}$/.test(hora))return;
+if(dia){o.disabled=true;o.textContent=hora+' - No laborable';}
+else if(bloqueadas.has(hora)){o.disabled=true;o.textContent=hora+' - '+bloqueadas.get(hora);}
+else{o.disabled=false;o.textContent=hora;}});}
+async function revisar(){
+if(miNegocio&&$('nc-fecha').value)aplicar($('nc-hora'),$('nc-fecha').value,miNegocio.id,$('nc-profesional').value);
+if($('fecha')&&$('hora')&&negocioActual)
+aplicar($('hora'),$('fecha').value,negocioActual.id,$('profesional')?$('profesional').value:null);}
+setInterval(revisar,900);document.addEventListener('change',revisar);
+btnCita.onclick=async()=>{modal.style.display='flex';
+const{data}=await db.from('profesionales').select('*').eq('negocio_id',miNegocio.id);
+$('nc-profesional').innerHTML=(data||[]).map(p=>`<option value="${p.id}">${p.nombre}</option>`).join('')||'<option value="">Sin profesional</option>';
+revisar();};
+$('nc-cerrar').onclick=()=>modal.style.display='none';
+$('nc-guardar').onclick=async()=>{
+const nombre=$('nc-nombre').value.trim();
+if(!nombre)return alert('Escribe el nombre del cliente');
+const{error}=await db.from('citas').insert({negocio_id:miNegocio.id,profesional_id:$('nc-profesional').value||null,cliente_nombre:nombre,cliente_telefono:$('nc-telefono').value.trim(),fecha:$('nc-fecha').value,hora:$('nc-hora').value,estado:'pendiente'});
+if(error)return alert(error.message);
+alert('Cita creada ✅');location.reload();};
+btnDia.onclick=async()=>{
+const fecha=prompt('¿Qué día no se trabaja? Así: 2026-12-31',new Date().toISOString().slice(0,10));
+if(!fecha)return;
+const{data:existe}=await db.from('bloqueos_dia').select('id').eq('negocio_id',miNegocio.id).eq('fecha',fecha).maybeSingle();
+if(existe){if(!confirm('Ese día ya está bloqueado. ¿Desbloquearlo?'))return;
+await db.from('bloqueos_dia').delete().eq('id',existe.id);alert('Día desbloqueado ✅');}
+else{const{error}=await db.from('bloqueos_dia').insert({negocio_id:miNegocio.id,fecha});
+alert(error?error.message:'Día bloqueado 🚫');}revisar();};
+btnAlmuerzo.onclick=async()=>{
+const hora=prompt('¿A qué hora empieza el almuerzo? Dura 2 horas. Así: 12:00','12:00');
+if(!hora)return;
+const todos=confirm('Aceptar = TODOS los días. Cancelar = solo un día.');
+let fecha=null;
+if(!todos){fecha=prompt('¿Qué día? Así: 2026-12-31',new Date().toISOString().slice(0,10));if(!fecha)return;}
+let q=db.from('bloqueos_horario').select('id').eq('negocio_id',miNegocio.id).eq('hora_inicio',hora);
+q=fecha?q.eq('fecha',fecha):q.is('fecha',null);
+const{data:existe}=await q.maybeSingle();
+if(existe){if(!confirm('Ese almuerzo ya está bloqueado. ¿Quitarlo?'))return;
+await db.from('bloqueos_horario').delete().eq('id',existe.id);alert('Almuerzo desbloqueado ✅');}
+else{const{error}=await db.from('bloqueos_horario').insert({negocio_id:miNegocio.id,fecha,hora_inicio:hora,tipo:'almuerzo'});
+alert(error?error.message:'Almuerzo bloqueado 🍽️ '+hora+' a '+aHora(aMin(hora)+120));}revisar();};
+setInterval(()=>{const m=miNegocio?'block':'none';
+btnCita.style.display=m;btnDia.style.display=m;btnAlmuerzo.style.display=m;},1000);
 })();
 </script>
-</body>
-</html>
+</body></html>
