@@ -694,5 +694,167 @@ setInterval(marcarHorasOcupadas,3000);
   setInterval(()=>{btn.style.display=negocio()?'block':'none'},1000);
 })();
   </script>
+  <script>
+// ===== Estilo Pro: citas del dueño + 2 horas + día bloqueado + almuerzo =====
+(function(){
+  const $=id=>document.getElementById(id);
+  const negocio=()=>{try{return miNegocio}catch(e){return null}};
+  const aMin=h=>{const[a,b]=String(h).slice(0,5).split(':');return(+a)*60+(+b)};
+  const aHora=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  const estiloBtn='position:fixed;right:16px;z-index:9998;color:#fff;border:0;border-radius:999px;padding:13px 18px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none';
+
+  const btnCita=document.createElement('button');
+  btnCita.textContent='➕ Nueva cita';
+  btnCita.style.cssText=estiloBtn+'bottom:86px;background:#111';
+  const btnDia=document.createElement('button');
+  btnDia.textContent='🚫 Bloquear día';
+  btnDia.style.cssText=estiloBtn+'bottom:140px;background:#b91c1c';
+  const btnAlmuerzo=document.createElement('button');
+  btnAlmuerzo.textContent='🍽️ Almuerzo';
+  btnAlmuerzo.style.cssText=estiloBtn+'bottom:194px;background:#d97706';
+  document.body.append(btnCita,btnDia,btnAlmuerzo);
+
+  const modal=document.createElement('div');
+  modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px';
+  modal.innerHTML=`
+  <div style="background:#fff;width:100%;max-width:420px;border-radius:18px;padding:20px;max-height:92vh;overflow:auto">
+    <h3 style="margin:0 0 14px">Nueva cita (dura 2 horas)</h3>
+    <label>Nombre del cliente</label>
+    <input id="nc-nombre" placeholder="Ej: Juan Pérez" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
+    <label>Teléfono</label>
+    <input id="nc-telefono" inputmode="tel" placeholder="3001234567" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
+    <label>Profesional</label>
+    <select id="nc-profesional" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px"></select>
+    <label>Fecha</label>
+    <input id="nc-fecha" type="date" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px">
+    <label>Hora de inicio</label>
+    <select id="nc-hora" style="width:100%;padding:12px;margin:6px 0 16px;border:1px solid #ddd;border-radius:10px"></select>
+    <button id="nc-guardar" style="width:100%;padding:14px;border:0;border-radius:12px;background:#111;color:#fff;font-weight:700">Guardar cita</button>
+    <button id="nc-cerrar" style="width:100%;padding:12px;border:0;background:none">Cancelar</button>
+  </div>`;
+  document.body.appendChild(modal);
+
+  for(let h=7;h<=20;h++)['00','30'].forEach(m=>{
+    const hora=String(h).padStart(2,'0')+':'+m;
+    $('nc-hora').innerHTML+=`<option value="${hora}">${hora}</option>`;
+  });
+  $('nc-fecha').value=new Date().toISOString().slice(0,10);
+
+  async function aplicar(selectHora,fecha,negocioId,profesionalId){
+    if(!selectHora||!fecha||!negocioId)return;
+    let qCitas=db.from('citas').select('hora').eq('negocio_id',negocioId)
+      .eq('fecha',fecha).neq('estado','cancelada');
+    if(profesionalId)qCitas=qCitas.eq('profesional_id',profesionalId);
+    const [{data:dia},{data:citas},{data:bloqueos}]=await Promise.all([
+      db.from('bloqueos_dia').select('id').eq('negocio_id',negocioId).eq('fecha',fecha).maybeSingle(),
+      qCitas,
+      db.from('bloqueos_horario').select('*').eq('negocio_id',negocioId)
+        .or('fecha.is.null,fecha.eq.'+fecha)
+    ]);
+    const bloqueadas=new Map();
+    const bloquear2h=(inicio,etiqueta)=>{[-60,0,60].forEach(d=>bloqueadas.set(aHora(aMin(inicio)+d),etiqueta));
+    };
+    (citas||[]).forEach(c=>bloquear2h(c.hora,'Ocupada'));
+    (bloqueos||[]).forEach(b=>bloquear2h(b.hora_inicio,'Almuerzo'));
+    [...selectHora.options].forEach(o=>{
+      const hora=String(o.value||'').slice(0,5);
+      if(!/^\d{2}:\d{2}$/.test(hora))return;
+      if(dia){o.disabled=true;o.textContent=hora+' - No laborable';}
+      else if(bloqueadas.has(hora)){o.disabled=true;o.textContent=hora+' - '+bloqueadas.get(hora);}
+      else{o.disabled=false;o.textContent=hora;}
+    });
+  }
+  async function revisar(){
+    const n=negocio();
+    if(n&&$('nc-fecha').value)
+      aplicar($('nc-hora'),$('nc-fecha').value,n.id,$('nc-profesional').value);
+    const negocioId=(n&&n.id)||new URLSearchParams(location.search).get('negocio');
+    const fechaC=[...document.querySelectorAll('input[type="date"]')]
+      .find(i=>i.id!=='nc-fecha'&&i.value);
+    const selects=[...document.querySelectorAll('select')]
+      .filter(s=>s.id!=='nc-hora'&&s.id!=='nc-profesional');
+    const horaC=selects.find(s=>[...s.options].some(o=>/^\d{1,2}:\d{2}/.test(o.value||'')));
+    const profC=selects.find(s=>s!==horaC&&[...s.options]
+      .some(o=>/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(o.value)));
+    if(fechaC&&horaC&&negocioId)
+      aplicar(horaC,fechaC.value,negocioId,profC?profC.value:null);
+  }
+  setInterval(revisar,900);
+  document.addEventListener('change',revisar);
+  btnCita.onclick=async()=>{
+    modal.style.display='flex';
+    const {data}=await db.from('profesionales').select('*').eq('negocio_id',negocio().id);
+    $('nc-profesional').innerHTML=(data||[]).map(p=>
+      `<option value="${p.id}">${p.nombre||'Profesional'}</option>`).join('')
+      ||'<option value="">Sin profesional</option>';
+    revisar();
+  };
+  $('nc-cerrar').onclick=()=>modal.style.display='none';
+  $('nc-guardar').onclick=async()=>{
+    const nombre=$('nc-nombre').value.trim();
+    if(!nombre)return alert('Escribe el nombre del cliente');
+    const {data:ej}=await db.from('citas').select('*').limit(1);
+    const cols=ej&&ej[0]?Object.keys(ej[0]):[];
+    const buscar=(...p)=>cols.find(c=>p.some(x=>c.includes(x)));
+    const payload={negocio_id:negocio().id,
+      profesional_id:$('nc-profesional').value||null,
+      fecha:$('nc-fecha').value,hora:$('nc-hora').value,estado:'confirmada'};
+    const cn=buscar('cliente_nombre','nombre_cliente','nombre');
+    const ct=buscar('telefono','celular','whatsapp');
+    if(cn)payload[cn]=nombre;
+    if(ct)payload[ct]=$('nc-telefono').value.trim();
+    const {error}=await db.from('citas').insert(payload);
+    if(error)return alert(error.message);
+    alert('Cita creada ✅');location.reload();
+  };
+  btnDia.onclick=async()=>{
+    const hoy=new Date().toISOString().slice(0,10);
+    const fecha=prompt('¿Qué día no se trabaja? Así: 2026-12-31',hoy);
+    if(!fecha)return;
+    const {data:existe}=await db.from('bloqueos_dia').select('id')
+      .eq('negocio_id',negocio().id).eq('fecha',fecha).maybeSingle();
+    if(existe){
+      if(!confirm('Ese día ya está bloqueado. ¿Desbloquearlo?'))return;
+      await db.from('bloqueos_dia').delete().eq('id',existe.id);
+      alert('Día desbloqueado ✅');
+    }else{
+      const {error}=await db.from('bloqueos_dia')
+        .insert({negocio_id:negocio().id,fecha:fecha});
+      alert(error?error.message:'Día bloqueado 🚫');
+    }
+    revisar();
+  };
+  btnAlmuerzo.onclick=async()=>{
+    const hora=prompt('¿A qué hora empieza el almuerzo? Dura 2 horas. Así: 12:00','12:00');
+    if(!hora)return;
+    const todos=confirm('Aceptar = bloquear TODOS los días. Cancelar = solo un día.');
+    let fecha=null;
+    if(!todos){
+      fecha=prompt('¿Qué día? Así: 2026-12-31',new Date().toISOString().slice(0,10));
+      if(!fecha)return;
+    }
+    let q=db.from('bloqueos_horario').select('id')
+      .eq('negocio_id',negocio().id).eq('hora_inicio',hora);
+    q=fecha?q.eq('fecha',fecha):q.is('fecha',null);
+    const {data:existe}=await q.maybeSingle();
+    if(existe){
+      if(!confirm('Ese almuerzo ya está bloqueado. ¿Quitarlo?'))return;
+      await db.from('bloqueos_horario').delete().eq('id',existe.id);
+      alert('Almuerzo desbloqueado ✅');
+    }else{
+      const {error}=await db.from('bloqueos_horario')
+        .insert({negocio_id:negocio().id,fecha:fecha,hora_inicio:hora,tipo:'almuerzo'});
+      alert(error?error.message:'Almuerzo bloqueado 🍽️ '+hora+' a '+aHora(aMin(hora)+120));
+    }
+    revisar();
+  };
+  setInterval(()=>{
+    const mostrar=negocio()?'block':'none';
+    btnCita.style.display=mostrar;
+    btnDia.style.display=mostrar;
+    btnAlmuerzo.style.display=mostrar;
+  },1000);
+})();
+</script>
 </body>
 </html>
