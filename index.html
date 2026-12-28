@@ -863,7 +863,7 @@ const ci=aMin(c.hora),cf=ci+Number(c.duracion_min||60);
 return ini<cf&&fin>ci;
 });
 };
-</script>
+  </script>
   <script>
 // VER AÑO COMPLETO EN EL CALENDARIO
 setInterval(()=>{
@@ -927,7 +927,65 @@ sel.value=m;sel.dispatchEvent(new Event('change'));
 document.getElementById('btn-anio-completo').click();
 };
 },800);
-  </script>
+</script>
+<script>
+// DURACIÓN AL CREAR EL SERVICIO
+(function(){
+const opciones=[15,30,45,60,90,120,150,180,240];
+const texto=m=>m<60?m+' minutos':(m/60)+' hora'+(m>60?'s':'');
+setInterval(async()=>{
+const zona=document.getElementById('zonaDuraciones');
+if(zona)zona.style.display='none';
+document.querySelectorAll('#listaMenu button').forEach(b=>{
+if(b.textContent.includes('Duración de servicios'))
+b.style.display='none';});
+if(!miNegocio)return;
+const precio=document.getElementById('p-precio');
+if(precio&&!document.getElementById('p-duracion')){
+const etiqueta=document.createElement('p');
+etiqueta.innerHTML='<b>¿Cuánto dura este servicio?</b>';
+const sel=document.createElement('select');
+sel.id='p-duracion';
+sel.innerHTML=opciones.map(m=>
+`<option value="${m}" ${m===60?'selected':''}>Dura ${texto(m)}</option>`).join('');
+precio.after(sel);precio.after(etiqueta);
+}
+const panel=document.getElementById('panelNegocio');
+if(!panel||panel.dataset.duraciones)return;
+const ps=[...panel.querySelectorAll('p')]
+.filter(p=>p.textContent.includes('Borrar')&&p.textContent.includes('$'));
+if(!ps.length)return;
+panel.dataset.duraciones='1';
+const{data}=await db.from('servicios')
+.select('*').eq('negocio_id',miNegocio.id);
+ps.forEach(p=>{
+const s=(data||[]).find(x=>p.textContent.includes(x.nombre));
+if(!s||p.querySelector('.dur-serv'))return;
+const sel=document.createElement('select');
+sel.className='dur-serv';
+sel.innerHTML=opciones.map(m=>
+`<option value="${m}" ${Number(s.duracion_min||60)===m?'selected':''}>Dura ${texto(m)}</option>`).join('');
+sel.onchange=async()=>{
+const{error}=await db.from('servicios')
+.update({duracion_min:Number(sel.value)}).eq('id',s.id);
+alert(error?error.message:'Duración de '+s.nombre+' guardada ✅');};
+p.appendChild(sel);
+});
+},700);
+window.agregarServicioPanel=async function(){
+const nombre=document.getElementById('p-servicio').value.trim();
+const precio=Number(document.getElementById('p-precio').value)||0;
+const dur=document.getElementById('p-duracion');
+if(!nombre)return alert('Escribe el servicio.');
+const{error}=await db.from('servicios').insert({
+negocio_id:miNegocio.id,nombre,precio,
+duracion_minutos:dur?Number(dur.value):60,
+duracion_min:dur?Number(dur.value):60,
+categoria_id:document.getElementById('p-serv-categoria').value||null});
+if(error)return alert('Error: '+error.message);
+mostrarPanel();};
+})();
+</script>
  <script>
 // PANEL FINAL: ENTRA DIRECTO + CALENDARIO + MENÚ + BOLITAS + SALIR
 (function(){
