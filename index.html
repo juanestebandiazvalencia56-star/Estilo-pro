@@ -885,4 +885,68 @@ padre.style.display=esDueno?'':'none';
 });
 },500);
   </script>
+  <script>
+// VER AÑO COMPLETO EN EL CALENDARIO
+setInterval(()=>{
+const dias=document.getElementById('cal-dias');
+if(!dias||document.getElementById('btn-anio-completo'))return;
+const btn=document.createElement('button');
+btn.id='btn-anio-completo';
+btn.textContent='🗓️ Ver año completo';
+btn.style.background='#111';
+dias.before(btn);
+const caja=document.createElement('div');
+caja.id='cal-anio-completo';
+caja.style.display='none';
+dias.after(caja);
+btn.onclick=async()=>{
+if(caja.style.display!=='none'){
+caja.style.display='none';dias.style.display='grid';
+btn.textContent='🗓️ Ver año completo';return;
+}
+const anio=Number(document.getElementById('cal-anio').value);
+caja.innerHTML='<p>Cargando año '+anio+'...</p>';
+caja.style.display='block';dias.style.display='none';
+btn.textContent='📅 Ver solo el mes';
+const resultados=await Promise.all([
+db.from('citas').select('fecha').eq('negocio_id',miNegocio.id)
+.gte('fecha',anio+'-01-01').lte('fecha',anio+'-12-31')
+.neq('estado','cancelada'),
+db.from('bloqueos_dia').select('fecha').eq('negocio_id',miNegocio.id)
+.gte('fecha',anio+'-01-01').lte('fecha',anio+'-12-31'),
+db.from('profesionales').select('id').eq('negocio_id',miNegocio.id)]);
+const porDia={};
+(resultados[0].data||[]).forEach(c=>porDia[c.fecha]=(porDia[c.fecha]||0)+1);
+const bloqueados=new Set((resultados[1].data||[]).map(b=>b.fecha));
+const cupo=Math.max(1,(resultados[2].data||[]).length)*7;
+const nombres=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+let html='<h4>Año '+anio+'</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">';
+for(let m=0;m<12;m++){
+const ultimo=new Date(anio,m+1,0).getDate();
+const primero=new Date(anio,m,1).getDay();
+html+=`<div><button onclick="abrirMesCal(${m})"
+style="background:#f3f4f6;color:#111;margin:0 0 6px;padding:8px">${nombres[m]}</button>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px">`;
+for(let i=0;i<primero;i++)html+='<div></div>';
+for(let d=1;d<=ultimo;d++){
+const fecha=anio+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const n=porDia[fecha]||0;
+let fondo='#fff';
+if(bloqueados.has(fecha))fondo='#d1d5db';
+else if(n>=cupo)fondo='#22c55e';
+else if(n>0)fondo='#facc15';
+html+=`<div style="background:${fondo};border:1px solid #e5e7eb;
+border-radius:5px;text-align:center;font-size:10px;padding:3px 0">${d}</div>`;
+}
+html+='</div></div>';
+}
+caja.innerHTML=html+'</div><p><small>Toca el nombre de un mes para abrirlo grande.</small></p>';
+};
+window.abrirMesCal=function(m){
+const sel=document.getElementById('cal-mes');
+sel.value=m;sel.dispatchEvent(new Event('change'));
+document.getElementById('btn-anio-completo').click();
+};
+},800);
+  </script>
 </body></html>
