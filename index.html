@@ -929,7 +929,7 @@ document.getElementById('btn-anio-completo').click();
 },800);
   </script>
   <script>
-// PANEL: CALENDARIO + MENÚ + BOLITAS v2
+// PANEL v3: CALENDARIO + MENÚ + BOLITAS + SALIR
 (function(){
 let desde=null;
 setInterval(()=>{
@@ -939,38 +939,52 @@ const auth=document.getElementById('authBox');
 const bolitas=document.getElementById('bolitasFix');
 if(bolitas)bolitas.style.display=
 (miNegocio&&auth&&auth.style.display==='block')?'flex':'none';
-if(!miNegocio||!panel)return;
-if(document.getElementById('barraMenu'))return;
+const salir=document.getElementById('btnSalir');
+if(salir&&usuarioActual){
+salir.style.display='block';salir.style.zIndex='10002';}
+if(!miNegocio||!panel||!auth)return;
+if(document.getElementById('barraMenu')){
+if(document.getElementById('menuMarker'))return;
+document.getElementById('barraMenu').remove();
+const l=document.getElementById('listaMenu');if(l)l.remove();
+desde=null;return;
+}
 if(!panel.innerHTML.includes('Mis categorías'))return;
 if(!desde){desde=Date.now();return;}
 if(Date.now()-desde<3000)return;
 const dias=document.getElementById('cal-dias');
 if(!dias)return;
+let calWrap=document.getElementById('zonaCalendarioFijo');
+if(!calWrap){
 const tarjeta=dias.parentElement,modal=tarjeta.parentElement;
 const btnCal=[...document.querySelectorAll('button')]
 .find(b=>b.textContent.includes('📅 Calendario'));
-if(!tarjeta.dataset.fijo){
-tarjeta.dataset.fijo='1';
 if(btnCal)btnCal.click();
 tarjeta.style.cssText='background:#fff;border-radius:16px;padding:16px;width:100%;box-sizing:border-box;margin-bottom:16px';
-panel.prepend(tarjeta);modal.style.display='none';
+calWrap=document.createElement('div');calWrap.id='zonaCalendarioFijo';
+calWrap.appendChild(tarjeta);
+auth.insertBefore(calWrap,panel);
+modal.style.display='none';
 const cerrar=document.getElementById('cal-cerrar');
 if(cerrar)cerrar.style.display='none';
-}
 if(btnCal)btnCal.style.display='none';
-const grupos=[];let actual=null;
+}
+const grupos=[{titulo:'📅 Calendario',els:[calWrap]}];
+let actual=null;
 [...panel.children].forEach(el=>{
 const h=el.matches('h3,h4')?el:el.querySelector('h3,h4');
 if(h){actual={titulo:h.textContent.trim(),els:[]};grupos.push(actual);}
 if(!actual){actual={titulo:'Inicio',els:[]};grupos.push(actual);}
 actual.els.push(el);
 });
+const marker=document.createElement('div');marker.id='menuMarker';
+marker.style.display='none';panel.appendChild(marker);
 const barra=document.createElement('div');barra.id='barraMenu';
 barra.style.cssText='position:sticky;top:0;z-index:999;background:#fff;padding:8px 0;display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee';
 barra.innerHTML='<button id="btnMenuNegocio" style="width:auto;font-size:26px;background:none;color:#111;padding:4px 10px;margin:0">☰</button><b id="tituloSeccion"></b>';
-const lista=document.createElement('div');
+const lista=document.createElement('div');lista.id='listaMenu';
 lista.style.cssText='display:none;position:sticky;top:52px;z-index:999;background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;margin-bottom:12px';
-panel.prepend(lista);panel.prepend(barra);
+auth.insertBefore(lista,calWrap);auth.insertBefore(barra,lista);
 function ver(i){
 grupos.forEach((g,j)=>g.els.forEach(e=>e.style.display=i===j?'':'none'));
 document.getElementById('tituloSeccion').textContent=grupos[i].titulo;
@@ -982,8 +996,7 @@ op.onclick=()=>ver(i);lista.appendChild(op);});
 document.getElementById('btnMenuNegocio').onclick=()=>{
 lista.style.display=lista.style.display==='none'?'block':'none';};
 ver(0);
-alert('Menú listo ✅ Secciones: '+grupos.length);
-}catch(e){alert('Error menú: '+e.message);}
+}catch(e){console.log(e);}
 },800);
 })();
   </script>
