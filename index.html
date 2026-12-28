@@ -932,27 +932,18 @@ document.getElementById('btn-anio-completo').click();
 },800);
   </script>
   <script>
-// ENTRAR DIRECTO SI YA HAY SESIÓN GUARDADA
-(async()=>{
-const{data}=await db.auth.getSession();
-if(!data.session)return;
-const esperar=setInterval(()=>{
-if(typeof miNegocio!=='undefined'&&miNegocio){
-clearInterval(esperar);
-const boton=[...document.querySelectorAll('button')]
-.find(b=>b.textContent.trim()==='Mi negocio');
-if(boton)boton.click();
-}
-},600);
-setTimeout(()=>clearInterval(esperar),8000);
-})();
-<script>
-  <script>
-// BOLITAS SIN TITILAR, SOLO EN MI NEGOCIO
+// BOLITAS SOLO CUANDO SE VE MI NEGOCIO
+(function(){
+let conteo=0,ultimo=null;
 setInterval(()=>{
 const panel=document.getElementById('panelNegocio');
-const enNegocio=!!(typeof miNegocio!=='undefined'&&miNegocio&&
-panel&&panel.offsetParent!==null);
+let enNegocio=false;
+if(typeof miNegocio!=='undefined'&&miNegocio&&panel){
+const r=panel.getBoundingClientRect();
+enNegocio=r.top<window.innerHeight*0.6&&r.bottom>120;
+}
+if(enNegocio!==ultimo){ultimo=enNegocio;conteo=0;return;}
+if(++conteo<3)return;
 document.querySelectorAll('button').forEach(b=>{
 const t=(b.textContent||'')+(b.title||'');
 if(t.includes('🍽')||t.includes('🚫')||t.trim()==='+'||
@@ -968,6 +959,7 @@ padre.style.display=debeVerse;
 }
 }
 });
-},500);
-</script>
+},300);
+})();
+  </script> 
 </body></html>
