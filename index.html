@@ -932,24 +932,16 @@ document.getElementById('btn-anio-completo').click();
 },800);
   </script>
   <script>
-// BOLITAS SOLO CUANDO SE VE MI NEGOCIO
+// BOLITAS SEGÚN EL BOTÓN QUE TOCAS
 (function(){
-let conteo=0,ultimo=null;
-setInterval(()=>{
-const panel=document.getElementById('panelNegocio');
-let enNegocio=false;
-if(typeof miNegocio!=='undefined'&&miNegocio&&panel){
-const r=panel.getBoundingClientRect();
-enNegocio=r.top<window.innerHeight*0.6&&r.bottom>120;
-}
-if(enNegocio!==ultimo){ultimo=enNegocio;conteo=0;return;}
-if(++conteo<3)return;
+let mostrar=false;
+function aplicar(){
 document.querySelectorAll('button').forEach(b=>{
 const t=(b.textContent||'')+(b.title||'');
 if(t.includes('🍽')||t.includes('🚫')||t.trim()==='+'||
 t.includes('🌴')||t.includes('➕')||t.includes('📅 Calendario')||
 /almuerzo|día libre|dia libre|agregar cita/i.test(t)){
-const debeVerse=enNegocio?'':'none';
+const debeVerse=mostrar?'':'none';
 if(b.style.display!==debeVerse)b.style.display=debeVerse;
 const padre=b.parentElement;
 if(padre&&padre.children.length<=4&&
@@ -959,7 +951,16 @@ padre.style.display=debeVerse;
 }
 }
 });
-},300);
+}
+document.addEventListener('click',e=>{
+const b=e.target.closest('button');
+if(!b)return;
+const t=b.textContent.trim();
+if(/mi negocio|tengo negocio/i.test(t))mostrar=true;
+if(/soy cliente|mis sellos|inicio|entrar con google/i.test(t))mostrar=false;
+setTimeout(aplicar,300);
+},true);
+setInterval(aplicar,700);
 })();
-  </script> 
+  </script>
 </body></html>
