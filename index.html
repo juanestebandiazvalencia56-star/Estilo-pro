@@ -623,4 +623,80 @@ if(error)return alert('Error: '+error.message);
 alert('Foto guardada 📷');
 location.reload();}
   </script>
+  <script>
+// COBRAR EDITANDO MONTO Y DETALLE
+setInterval(async()=>{
+if(!miNegocio||document.getElementById('zonaCobro'))return;
+const panel=document.getElementById('panelNegocio');
+if(!panel||!panel.innerHTML.includes('Mis citas'))return;
+const z=document.createElement('div');
+z.id='zonaCobro';z.className='card';
+panel.appendChild(z);
+const servs=(await db.from('servicios').select('*')
+.eq('negocio_id',miNegocio.id)).data||[];
+window._servsCobro=servs;
+z.innerHTML=`<h4>💵 Registrar cobro</h4>
+<input id="c-nombre" placeholder="Nombre del cliente">
+<input id="c-telefono" type="tel" maxlength="10" placeholder="Celular de 10 dígitos">
+<select id="c-servicio" onchange="ponerPrecio()">
+<option value="">Escoge el servicio</option>
+${servs.map(s=>`<option value="${s.id}">${s.nombre} - ${pesos(s.precio)}</option>`).join('')}
+</select>
+<label>¿Qué le hiciste?</label>
+<input id="c-detalle" placeholder="Ej: Corte + barba + cejas">
+<label>¿Cuánto le cobraste?</label>
+<input id="c-monto" type="number" placeholder="Ej: 25000">
+<button class="btnVerde" onclick="guardarCobro()">Guardar cobro y sumar sello ⭐</button>
+<div id="c-msg"></div><div id="c-ultimos"></div>`;
+cargarUltimosCobros();
+},800);
+
+function ponerPrecio(){
+const s=(window._servsCobro||[])
+.find(x=>x.id===document.getElementById('c-servicio').value);
+if(!s)return;
+document.getElementById('c-monto').value=s.precio;
+document.getElementById('c-detalle').value=s.nombre;}
+
+async function guardarCobro(){
+const nombre=document.getElementById('c-nombre').value.trim();
+const telefono=document.getElementById('c-telefono').value.replace(/\D/g,'');
+const monto=Number(document.getElementById('c-monto').value)||0;
+const detalle=document.getElementById('c-detalle').value.trim();
+if(!nombre)return alert('Escribe el nombre del cliente');
+if(telefono.length!==10)return alert('El celular debe tener 10 dígitos');
+if(!detalle)return alert('Escribe qué le hiciste');
+negocioActual={id:miNegocio.id};
+const cliente=await asegurarCliente(nombre,telefono);
+const{error}=await db.from('visitas').insert({
+negocio_id:miNegocio.id,cliente_id:cliente.id,
+servicio_id:document.getElementById('c-servicio').value||null,
+monto,detalle});
+if(error)return alert('Error: '+error.message);
+document.getElementById('c-msg').innerHTML=
+`<p>✅ Cobro guardado: <b>${pesos(monto)}</b> a ${nombre} por ${detalle}</p>`;
+cargarUltimosCobros();}
+
+async function cargarUltimosCobros(){
+const caja=document.getElementById('c-ultimos');
+if(!caja)return;
+const{data}=await db.from('visitas')
+.select('*,clientes(nombre)').eq('negocio_id',miNegocio.id)
+.order('created_at',{ascending:false}).limit(10);
+caja.innerHTML='<h4>Últimos cobros (puedes editarlos)</h4>'+
+((data||[]).map(v=>`<div class="card">
+<b>${v.clientes?.nombre||'Cliente'}</b>
+<input id="det-${v.id}" value="${(v.detalle||'').replace(/"/g,'&quot;')}" placeholder="Qué se le hizo">
+<input id="mon-${v.id}" type="number" value="${v.monto||0}">
+<button class="btnMini btnAzul" onclick="editarCobro('${v.id}')">Guardar cambio</button>
+</div>`).join('')||'<p>Sin cobros todavía.</p>');}
+
+async function editarCobro(id){
+const{error}=await db.from('visitas').update({
+detalle:document.getElementById('det-'+id).value.trim(),
+monto:Number(document.getElementById('mon-'+id).value)||0
+}).eq('id',id);
+if(error)return alert('Error: '+error.message);
+alert('Cobro actualizado ✅');}
+  </script>
 </body></html>
