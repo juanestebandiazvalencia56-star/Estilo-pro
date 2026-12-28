@@ -929,6 +929,7 @@ document.getElementById('btn-anio-completo').click();
 },800);
 </script>
 <script>
+<script>
 // DURACION DE SERVICIOS
 setInterval(()=>{
 const btn=[...document.querySelectorAll('button')]
@@ -936,13 +937,8 @@ const btn=[...document.querySelectorAll('button')]
 if(!btn||document.getElementById('duracion-servicio'))return;
 const caja=document.createElement('div');
 caja.innerHTML=`<label>¿Cuánto dura este servicio?</label>
-<select id="duracion-servicio">
-<option value="30">Dura 30 minutos</option>
-<option value="60" selected>Dura 1 hora</option>
-<option value="90">Dura 1 hora y media</option>
-<option value="120">Dura 2 horas</option>
-<option value="180">Dura 3 horas</option>
-</select>`;
+<input id="duracion-servicio" type="time" value="01:00" step="300">
+<small>Toca el reloj y escoge cuánto dura. Ejemplo: 00:45 = 45 minutos, 01:30 = hora y media, 02:15 = 2 horas y 15 minutos.</small>`;
 btn.before(caja);
 },800);
 const fromOriginal=db.from.bind(db);
@@ -952,7 +948,8 @@ if(tabla==='servicios'){
 const insertOriginal=consulta.insert.bind(consulta);
 consulta.insert=function(datos){
 const sel=document.getElementById('duracion-servicio');
-const minutos=sel?Number(sel.value):60;
+const p=(sel&&sel.value?sel.value:'01:00').split(':');
+const minutos=(Number(p[0])*60+Number(p[1]||0))||60;
 if(Array.isArray(datos))datos=datos.map(d=>({...d,duracion_minutos:minutos}));
 else datos={...datos,duracion_minutos:minutos};
 return insertOriginal(datos);
@@ -960,7 +957,6 @@ return insertOriginal(datos);
 }
 return consulta;
 };
-</script>
  <script>
 // PANEL FINAL: ENTRA DIRECTO + CALENDARIO + MENÚ + BOLITAS + SALIR
 (function(){
