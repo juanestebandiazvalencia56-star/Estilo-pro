@@ -403,4 +403,52 @@ c.style.cssText='position:fixed;left:12px;bottom:20px;display:flex;gap:10px;z-in
 bs.forEach(b=>{c.appendChild(b);b.style.cssText='width:56px;height:56px;border-radius:50%;font-size:24px;display:flex;align-items:center;justify-content:center;padding:0;margin:0;box-shadow:0 2px 8px rgba(0,0,0,.35)'});
 },500);
   </script>
+  <script>
+// EDITAR MI NEGOCIO Y EL PREMIO
+setInterval(()=>{
+if(!miNegocio||document.getElementById('zonaEditar'))return;
+const panel=document.getElementById('panelNegocio');
+if(!panel||!panel.innerHTML.includes('Mis categorías'))return;
+const z=document.createElement('div');
+z.id='zonaEditar';z.className='card';
+z.innerHTML=`<h4>✏️ Editar mi negocio</h4>
+<label>Nombre</label><input id="e-nombre">
+<label>Tipo</label><select id="e-tipo">
+<option>Barbería</option><option>Uñas</option>
+<option>Cejas y pestañas</option><option>Spa</option>
+<option>Estilista</option><option>Otro</option></select>
+<label>WhatsApp (10 dígitos)</label><input id="e-whatsapp" maxlength="10">
+<label>Dirección</label><input id="e-direccion">
+<label>Premio</label><input id="e-premio" placeholder="Ej: Corte gratis">
+<label>Sellos para ganar el premio</label>
+<input id="e-sellos" type="number" min="2" max="20">
+<button class="btnVerde" onclick="guardarNegocio()">Guardar cambios</button>`;
+panel.prepend(z);
+document.getElementById('e-nombre').value=miNegocio.nombre||'';
+document.getElementById('e-tipo').value=miNegocio.tipo||'Barbería';
+document.getElementById('e-whatsapp').value=miNegocio.whatsapp||'';
+document.getElementById('e-direccion').value=miNegocio.direccion||'';
+document.getElementById('e-premio').value=miNegocio.premio_descripcion||'';
+document.getElementById('e-sellos').value=miNegocio.sellos_para_premio||5;
+},600);
+
+async function guardarNegocio(){
+const nombre=document.getElementById('e-nombre').value.trim();
+const whatsapp=document.getElementById('e-whatsapp').value.replace(/\D/g,'');
+const sellos=Number(document.getElementById('e-sellos').value)||5;
+if(!nombre)return alert('Escribe el nombre del negocio');
+if(whatsapp.length!==10)return alert('El WhatsApp debe tener 10 dígitos');
+if(sellos<2||sellos>20)return alert('Los sellos deben ser entre 2 y 20');
+const{error}=await db.from('negocios').update({
+nombre,
+tipo:document.getElementById('e-tipo').value,
+whatsapp,
+direccion:document.getElementById('e-direccion').value.trim(),
+premio_descripcion:document.getElementById('e-premio').value.trim(),
+sellos_para_premio:sellos
+}).eq('id',miNegocio.id);
+if(error)return alert('Error: '+error.message);
+alert('Negocio actualizado ✅');
+location.reload();}
+  </script>
 </body></html>
