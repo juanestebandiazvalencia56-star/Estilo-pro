@@ -451,4 +451,28 @@ if(error)return alert('Error: '+error.message);
 alert('Negocio actualizado ✅');
 location.reload();}
   </script>
+  <script>
+// VER Y BORRAR PROFESIONALES
+setInterval(async()=>{
+if(!miNegocio||document.getElementById('zonaPros'))return;
+const panel=document.getElementById('panelNegocio');
+if(!panel||!panel.innerHTML.includes('Mis profesionales'))return;
+const z=document.createElement('div');
+z.id='zonaPros';
+panel.appendChild(z);
+const{data}=await db.from('profesionales')
+.select('*').eq('negocio_id',miNegocio.id).order('nombre');
+z.innerHTML='<h4>👥 Mis profesionales registrados</h4>'+
+((data||[]).map(p=>`<p>${p.nombre}
+<button class="btnMini btnRojo" onclick="borrarPro('${p.id}','${p.nombre.replace(/'/g,"\\'")}')">Borrar</button></p>`).join('')
+||'<p>Todavía no tienes profesionales. Agrega el primero arriba.</p>');
+},600);
+
+async function borrarPro(id,nombre){
+if(!confirm('¿Borrar a '+nombre+'? Sus citas viejas quedan, pero ya no se le podrán reservar nuevas.'))return;
+const{error}=await db.from('profesionales').delete().eq('id',id);
+if(error)return alert('Error: '+error.message);
+alert(nombre+' borrado ✅');
+location.reload();}
+  </script>
 </body></html>
