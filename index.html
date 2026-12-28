@@ -394,7 +394,7 @@ alert(error?error.message:'Almuerzo bloqueado 🍽️ '+hora+' a '+aHora(aMin(ho
 setInterval(()=>{
 const orden=['🍽️','🚫','➕'];
 const bs=orden.map(t=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===t)).filter(Boolean);
-if(bs.length<3)return;
+if(bs.length<3||document.getElementById('bolitasFix'))return;
 let c=document.getElementById('bolitasFix');
 if(!c){c=document.createElement('div');c.id='bolitasFix';document.body.appendChild(c);}
 c.style.cssText='position:fixed;left:12px;bottom:20px;display:flex;gap:10px;z-index:9999';
