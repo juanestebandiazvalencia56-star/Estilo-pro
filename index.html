@@ -961,6 +961,34 @@ setInterval(aplicar,700);
 })();
   </script>
   <script>
+// CALENDARIO FIJO EN MI NEGOCIO
+(function(){
+let listo=false;
+setInterval(()=>{
+const panel=document.getElementById('panelNegocio');
+const dias=document.getElementById('cal-dias');
+if(listo||!panel||!dias)return;
+if(typeof miNegocio==='undefined'||!miNegocio)return;
+listo=true;
+const tarjeta=dias.parentElement;
+const modal=tarjeta.parentElement;
+const btnCal=[...document.querySelectorAll('button')]
+.find(b=>b.textContent.includes('📅 Calendario'));
+if(btnCal)btnCal.click();
+setTimeout(()=>{
+tarjeta.style.cssText='background:#fff;border-radius:16px;'+
+'padding:16px;width:100%;box-sizing:border-box;'+
+'margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)';
+panel.prepend(tarjeta);
+modal.style.display='none';
+const cerrar=document.getElementById('cal-cerrar');
+if(cerrar)cerrar.style.display='none';
+if(btnCal)btnCal.style.display='none';
+},600);
+},800);
+})();
+  </script>
+  <script>
 // MENÚ ☰ PARA MI NEGOCIO
 (function(){
 let listo=false;
