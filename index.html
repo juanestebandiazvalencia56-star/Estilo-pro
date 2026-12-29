@@ -1184,4 +1184,34 @@ window.__selTitulo='📅 Calendario';abrirAuth();
 }else abrirPerfil();
 },true);
  </script>
+ <script>
+// COBRO: ESCOGER VARIOS SERVICIOS
+setInterval(async()=>{
+const inp=[...document.querySelectorAll('input')]
+.find(i=>i.placeholder.includes('hiciste'));
+if(!inp||!miNegocio||inp.dataset.lista)return;
+inp.dataset.lista='1';
+const {data}=await db.from('servicios').select('*')
+.eq('negocio_id',miNegocio.id);
+const caja=document.createElement('div');
+caja.innerHTML=(data||[]).map(s=>
+`<label style="display:block;padding:10px;border:1px solid #eee;border-radius:10px;margin:6px 0">
+<input type="checkbox" class="cobro-serv" value="${s.nombre}" data-precio="${s.precio}" style="width:auto">
+${s.nombre} - $${Number(s.precio).toLocaleString('es-CO')}</label>`).join('')+
+'<p class="cobro-total"><b>Total de los servicios: $0</b></p>';
+const oculto=document.createElement('input');
+oculto.type='hidden';oculto.id=inp.id;
+caja.appendChild(oculto);
+caja.onchange=()=>{
+const marcados=[...caja.querySelectorAll('.cobro-serv:checked')];
+oculto.value=marcados.map(c=>c.value).join(' + ');
+const total=marcados.reduce((t,c)=>t+Number(c.dataset.precio),0);
+caja.querySelector('.cobro-total').innerHTML=
+'<b>Total de los servicios: $'+total.toLocaleString('es-CO')+'</b>';
+const monto=[...document.querySelectorAll('input')]
+.find(i=>i.placeholder.includes('cobraste'));
+if(monto)monto.value=total;};
+inp.replaceWith(caja);
+},600);
+ </script>
 </body></html>
