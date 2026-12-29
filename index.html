@@ -869,7 +869,7 @@ for(let d=1;d<=ultimo;d++){
 const fecha=desde.slice(0,8)+String(d).padStart(2,'0');
 const n=(porDia[fecha]||[]).length;
 let fondo='#fff',texto=d;
-if(bloqueados.has(fecha)){fondo='#e5e7eb';texto=d+' 🚫';}
+if(bloqueados.has(fecha)){fondo='#ef4444';texto=d+' 🚫';}
 else if(n>=cupoDia)fondo='#22c55e';
 else if(n>0)fondo='#facc15';
 html+=`<button onclick="verDiaCal('${fecha}')"
