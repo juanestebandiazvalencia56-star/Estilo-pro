@@ -1121,25 +1121,33 @@ if(error)alert('Error: '+error.message);
 };
 },800);
   </script>
-  <script>
+<script>
 // TEMA DE LA APLICACION CON PALETA
 function mezclar(hex,p){
 const n=parseInt(hex.slice(1),16);
 let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
 r=Math.round(r+(255-r)*p);g=Math.round(g+(255-g)*p);b=Math.round(b+(255-b)*p);
 return `rgb(${r},${g},${b})`;}
-window.guardarTema=function(){
-localStorage.setItem('temaColor1',document.getElementById('colorTema1').value);
-localStorage.setItem('temaColor2',document.getElementById('colorTema2').value);
-aplicarTemaManual();alert('Tema guardado ✅');};
-window.quitarTema=function(){
-localStorage.removeItem('temaColor1');localStorage.removeItem('temaColor2');
+window.guardarTema=async function(){
+const c1=document.getElementById('colorTema1').value;
+const c2=document.getElementById('colorTema2').value;
+const {error}=await db.from('negocios')
+.update({tema_color1:c1,tema_color2:c2}).eq('id',miNegocio.id);
+if(error){alert('Error: '+error.message);return;}
+miNegocio.tema_color1=c1;miNegocio.tema_color2=c2;
+aplicarTemaManual();alert('Tema guardado ✅ Ya lo ven tus clientes');};
+window.quitarTema=async function(){
+const {error}=await db.from('negocios')
+.update({tema_color1:null,tema_color2:null}).eq('id',miNegocio.id);
+if(error){alert('Error: '+error.message);return;}
+miNegocio.tema_color1=null;miNegocio.tema_color2=null;
 const e=document.getElementById('temaManual');if(e)e.remove();
 alert('Tema original restaurado');};
 function aplicarTemaManual(){
-const c1=localStorage.getItem('temaColor1');
-const c2=localStorage.getItem('temaColor2')||c1;
-if(!c1)return;
+const neg=negocioActual||miNegocio;
+const c1=neg&&neg.tema_color1;
+const c2=(neg&&neg.tema_color2)||c1;
+if(!c1){const e=document.getElementById('temaManual');if(e)e.remove();return;}
 let e=document.getElementById('temaManual');
 if(!e){e=document.createElement('style');e.id='temaManual';}
 document.head.appendChild(e);
@@ -1173,9 +1181,9 @@ const z=document.createElement('div');
 z.id='zonaTema';z.className='card';z.style.display='none';
 z.innerHTML=`<h4>🎨 Tema de la aplicación</h4>
 <p>Color principal:</p>
-<input type="color" id="colorTema1" value="${localStorage.getItem('temaColor1')||'#ec4899'}" style="height:70px;padding:4px">
+<input type="color" id="colorTema1" value="${miNegocio.tema_color1||'#ec4899'}" style="height:70px;padding:4px">
 <p>Color secundario (para el degradado de los botones):</p>
-<input type="color" id="colorTema2" value="${localStorage.getItem('temaColor2')||'#a855f7'}" style="height:70px;padding:4px">
+<input type="color" id="colorTema2" value="${miNegocio.tema_color2||'#a855f7'}" style="height:70px;padding:4px">
 <button onclick="guardarTema()">Guardar tema</button>
 <button class="btnNegro" onclick="quitarTema()">Volver al tema original</button>`;
 panel.appendChild(z);
@@ -1191,6 +1199,6 @@ document.getElementById('tituloSeccion').textContent='🎨 Tema de la aplicació
 lista.style.display='none';};
 lista.appendChild(op);
 },800);
-  </script>
+</script>
 </body>
 </html>
