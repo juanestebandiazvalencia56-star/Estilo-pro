@@ -47,7 +47,46 @@ body.barberia .btnVerde{background:linear-gradient(135deg,#16a34a,#15803d)}
 body.barberia .btnRojo{background:#dc2626}body.barberia .btnNegro{background:#0f172a}
 </style></head><body>
 <div id="barraTop">✂️ Estilo Pro</div>
+<button id="btnPerfil" onclick="abrirPerfil()" style="position:fixed;top:9px;right:105px;z-index:10001;width:auto;background:#fff;color:#be185d;border:1.5px solid #f9a8d4;padding:6px 14px 6px 6px;border-radius:999px;display:none;align-items:center;gap:7px;font-weight:bold"><img id="fotoPerfilMini" style="width:28px;height:28px;border-radius:50%;object-fit:cover;display:none">👤 Perfil</button>
 <button id="btnSalir" onclick="cerrarSesion()">Salir</button>
+<script>
+function irAZona(id){
+ document.getElementById('pantallaPerfil')?.remove();
+ const tab=[...document.querySelectorAll('button,div,li,a')].find(e=>e.textContent.trim()==='🏪 Mi negocio'||e.textContent.trim()==='Mi negocio');
+ if(tab)tab.click();
+ setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'}),900);
+}
+function abrirPerfil(){
+ if(!window.miNegocio&&typeof miNegocio==='undefined')return;
+ const n=miNegocio;
+ document.getElementById('pantallaPerfil')?.remove();
+ const d=document.createElement('div');
+ d.id='pantallaPerfil';
+ d.style.cssText='position:fixed;inset:0;background:#fff7fa;z-index:10002;overflow:auto;padding:70px 18px 30px;text-align:center';
+ d.innerHTML=`
+  <button onclick="document.getElementById('pantallaPerfil').remove()" style="position:absolute;top:14px;left:14px;width:auto;padding:9px 16px">← Volver</button>
+  ${n.foto_url?`<img src="${n.foto_url}" style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid #f9a8d4">`:'<div style="font-size:90px">🏪</div>'}
+  <h2>${n.nombre||n.nombre_negocio||'Mi negocio'}</h2>
+  <p>${n.categoria||''} ${n.ciudad?'· '+n.ciudad:''}</p>
+  <p>${n.telefono||n.celular||''}</p>
+  <p>${n.direccion||''}</p>
+  <p>${n.descripcion||''}</p>
+  <button class="btnVerde" onclick="irAZona('zonaEditar')">✏️ Editar mi negocio</button>
+  <button onclick="irAZona('zonaFoto')">📷 Cambiar foto</button>`;
+ document.body.appendChild(d);
+}
+setInterval(()=>{
+ const salir=document.getElementById('btnSalir');
+ const perfil=document.getElementById('btnPerfil');
+ if(!salir||!perfil)return;
+ perfil.style.display=salir.style.display==='none'||!salir.offsetParent?'none':'flex';
+ const mini=document.getElementById('fotoPerfilMini');
+ if(mini&&typeof miNegocio!=='undefined'&&miNegocio&&miNegocio.foto_url){
+  mini.src=miNegocio.foto_url;
+  mini.style.display='block';
+ }
+},700);
+</script>
 <h1>✂️ Estilo Pro</h1>
 <section id="vista-negocios"><p>Escoge un negocio y reserva tu cita.</p>
 <div id="negocios">Cargando...</div><div id="detalle"></div></section>
