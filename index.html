@@ -1089,13 +1089,6 @@ dias.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';}
 if(!document.getElementById('zonaTema')&&panel.innerHTML.includes('Mis categorías')){
 const z=document.createElement('div');z.id='zonaTema';z.className='card';
 z.innerHTML=`<h4>🎨 Tema de la aplicación</h4>
-<p>Atajos:</p>
-<button onclick="presetTema('#ec4899','#a855f7')">🌸 Rosado</button>
-<button onclick="presetTema('#0f172a','#2563eb')">💈 Negro y azul</button>
-<button onclick="presetTema('#2563eb','#06b6d4')">🔵 Azul</button>
-<button onclick="presetTema('#16a34a','#84cc16')">🟢 Verde</button>
-<button onclick="presetTema('#7c3aed','#ec4899')">🟣 Morado</button>
-<p>O escoge en la paleta, el color que quieras:</p>
 <p>Color principal:</p>
 <input type="color" id="colorTema1" value="${miNegocio.tema_color1||'#ec4899'}" style="height:80px;padding:4px">
 <p>Color secundario:</p>
