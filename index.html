@@ -1135,7 +1135,7 @@ document.getElementById('btnMenuNegocio').onclick=()=>
 lista.style.display=lista.style.display==='none'?'block':'none';}
 const grupos=window.__grupos;if(!grupos)return;
 const adoptar=el=>{
-const esp={zonaPromos:'Promociones',zonaCompartir:'Compartir'}[el.id];
+const esp={zonaPromos:'Promociones',zonaCompartir:'Compartir',zonaDuraciones:'Mis servicios'}[el.id]||(el.textContent.includes('Duración de servicios')?'Mis servicios':null);
 if(esp){const g=grupos.find(x=>x.titulo.includes(esp));
 if(g&&!g.els.includes(el))g.els.push(el);return;}
 if(['menuMarker','barraMenu','listaMenu','zonaCalendarioFijo'].includes(el.id)||el===panel)return;
