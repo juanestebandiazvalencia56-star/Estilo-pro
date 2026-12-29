@@ -1239,11 +1239,5 @@ ${n.foto_url?`<img src="${n.foto_url}" style="width:140px;height:140px;border-ra
 <button class="btnAzul" onclick="irAZona('zonaFoto')">📷 Subir foto</button>
 </div>`;
 document.body.appendChild(d);}
-document.addEventListener('click',e=>{
-const b=e.target.closest('nav button');if(!b)return;
-if(b.textContent.trim()==='Mi negocio'){
-document.getElementById('pantallaPerfil')?.remove();
-window.__selTitulo='📅 Calendario';abrirAuth();}
-},true);
  </script>
 </body></html>
