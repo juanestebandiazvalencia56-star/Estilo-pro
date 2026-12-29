@@ -79,7 +79,7 @@ setInterval(()=>{
  const salir=document.getElementById('btnSalir');
  const perfil=document.getElementById('btnPerfil');
  if(!salir||!perfil)return;
- perfil.style.display=salir.style.display==='none'||!salir.offsetParent?'none':'flex';
+ perfil.style.display=getComputedStyle(salir).display==='none'?'none':'flex';
  const mini=document.getElementById('fotoPerfilMini');
  if(mini&&typeof miNegocio!=='undefined'&&miNegocio&&miNegocio.foto_url){
   mini.src=miNegocio.foto_url;
