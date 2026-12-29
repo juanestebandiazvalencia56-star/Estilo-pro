@@ -1162,4 +1162,35 @@ if(tit)tit.textContent=grupos[i].titulo;
 }catch(e){console.log(e);}
 },400);
  </script>
+ <script>
+// MI NEGOCIO: TARJETA / MENÚ
+function abrirPerfil(){
+if(!miNegocio)return;
+document.getElementById('pantallaPerfil')?.remove();
+const n=miNegocio,d=document.createElement('div');
+d.id='pantallaPerfil';
+d.style.cssText='position:fixed;inset:0;background:#fff7fa;z-index:9997;overflow:auto;padding:130px 18px 30px;text-align:center';
+d.innerHTML=`<div class="card" style="max-width:420px;margin:auto">
+${n.foto_url?`<img src="${n.foto_url}" style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid #f9a8d4">`:'<div style="font-size:90px">🏪</div>'}
+<h2>${n.nombre||'Mi negocio'}</h2>
+<p>${n.tipo||''}</p>
+<p>📲 ${n.whatsapp||''}</p>
+<p>📍 ${n.direccion||''}</p>
+<p>🎁 ${n.premio_descripcion||''} con ${n.sellos_para_premio||5} sellos</p>
+<button class="btnVerde" onclick="irAZona('zonaEditar')">✏️ Editar mi negocio</button>
+<button onclick="irAZona('zonaFoto')">📷 Cambiar foto</button>
+</div>`;
+document.body.appendChild(d);}
+document.addEventListener('click',e=>{
+const b=e.target.closest('nav button');if(!b)return;
+const t=b.textContent.trim();
+if(t!=='Mi negocio'){document.getElementById('pantallaPerfil')?.remove();return;}
+if(!miNegocio)return;
+e.preventDefault();e.stopPropagation();
+if(document.getElementById('pantallaPerfil')){
+document.getElementById('pantallaPerfil').remove();
+window.__selTitulo='📅 Calendario';abrirAuth();
+}else abrirPerfil();
+},true);
+ </script>
 </body></html>
