@@ -1023,8 +1023,8 @@ return insertOriginal(datos);
 return consulta;
 };
 </script>
-<script>
-// PANEL FINAL: ANCHO + CALENDARIO + MENÚ QUE OCULTA TODO + SALIR
+ <script>
+// PANEL + MENÚ + TEMA: UN SOLO BLOQUE
 (function(){
 if(!document.getElementById('fixAncho')){
 const st=document.createElement('style');st.id='fixAncho';
@@ -1035,12 +1035,67 @@ st.textContent='html,body{overflow-x:hidden!important;max-width:100vw!important}
 '#authBox,#panelNegocio{max-width:100vw!important;overflow-x:hidden!important}';
 document.head.appendChild(st);}
 const EXTRAS=['Ingresos del mes','Foto de mi negocio','Registrar cobro',
-'Últimos cobros','Duración de servicios'];
+'Últimos cobros','Duración de servicios','Editar mi negocio',
+'Tema de la aplicación'];
 window.__selTitulo=window.__selTitulo||'📅 Calendario';
+document.addEventListener('click',e=>{
+const b=e.target.closest('nav button');if(!b)return;
+const t=b.textContent.trim();
+if(t==='Mis sellos')window.__vista='sellos';
+if(t==='Mi negocio')window.__vista='negocio';},true);
+function mezclar(hex,p){
+const n=parseInt(hex.slice(1),16);
+let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+r=Math.round(r+(255-r)*p);g=Math.round(g+(255-g)*p);b=Math.round(b+(255-b)*p);
+return `rgb(${r},${g},${b})`;}
+window.guardarTema=async function(){
+const c1=document.getElementById('colorTema1').value;
+const c2=document.getElementById('colorTema2').value;
+const {error}=await db.from('negocios')
+.update({tema_color1:c1,tema_color2:c2}).eq('id',miNegocio.id);
+if(error){alert('Error: '+error.message);return;}
+miNegocio.tema_color1=c1;miNegocio.tema_color2=c2;
+window.__temaAplicado='';alert('Tema guardado ✅ Ya lo ven tus clientes');};
+window.presetTema=function(c1,c2){
+document.getElementById('colorTema1').value=c1;
+document.getElementById('colorTema2').value=c2;guardarTema();};
+window.quitarTema=async function(){
+const {error}=await db.from('negocios')
+.update({tema_color1:null,tema_color2:null}).eq('id',miNegocio.id);
+if(error){alert('Error: '+error.message);return;}
+miNegocio.tema_color1=null;miNegocio.tema_color2=null;
+window.__temaAplicado='';alert('Tema original restaurado');};
+function aplicarTemaManual(){
+const neg=negocioActual||miNegocio;
+const c1=neg&&neg.tema_color1;
+const c2=(neg&&neg.tema_color2)||c1;
+const clave=(c1||'')+'|'+(c2||'');
+if(window.__temaAplicado===clave)return;
+window.__temaAplicado=clave;
+if(!c1){const e=document.getElementById('temaManual');if(e)e.remove();return;}
+let e=document.getElementById('temaManual');
+if(!e){e=document.createElement('style');e.id='temaManual';document.head.appendChild(e);}
+const boton=`linear-gradient(135deg,${c1},${c2})`;
+e.textContent=`body{background:${mezclar(c1,.93)}!important}
+#authBox{background:${mezclar(c1,.93)}!important}
+h1,h2,h3,h4{color:${c1}!important}
+#barraTop{color:${c1}!important}
+button{background:${boton}!important;color:#fff!important}
+.btnGoogle{background:#fff!important;color:#111!important}
+.btnVerde{background:#16a34a!important}.btnRojo{background:#dc2626!important}
+.btnAzul{background:#2563eb!important}.btnMorado{background:#7c3aed!important}
+.btnAmarillo{background:#f59e0b!important}.btnNegro{background:#111!important}
+nav button{background:${mezclar(c1,.85)}!important;color:${c1}!important}
+nav button.activo{background:${boton}!important;color:#fff!important}
+.card,#panelNegocio,#authForm{border-color:${mezclar(c1,.7)}!important}
+input,select{border-color:${mezclar(c1,.6)}!important}
+.relleno{background:${boton}!important}.barra{background:${mezclar(c1,.85)}!important}`;}
 setInterval(()=>{
 try{
+aplicarTemaManual();
 const panel=document.getElementById('panelNegocio');
 const auth=document.getElementById('authBox');
+if(window.__vista==='sellos'&&auth)auth.style.display='none';
 const bolitas=document.getElementById('bolitasFix');
 if(bolitas){bolitas.style.display=
 (miNegocio&&auth&&auth.style.display==='block')?'flex':'none';
@@ -1053,8 +1108,7 @@ if(usuarioActual){
 const ini=document.getElementById('pantallaInicio');
 if(ini)ini.remove();
 const form=document.getElementById('authForm');
-if(form&&miNegocio)form.style.display='none';
-}
+if(form&&miNegocio)form.style.display='none';}
 const tabs=[...document.querySelectorAll('button')]
 .filter(b=>['Mis sellos','Mi negocio'].includes(b.textContent.trim()));
 if(tabs.length===2&&tabs[0].parentElement===tabs[1].parentElement){
@@ -1074,16 +1128,36 @@ calWrap.appendChild(tarjeta);auth.insertBefore(calWrap,panel);
 modal.style.display='none';
 const cerrar=document.getElementById('cal-cerrar');
 if(cerrar)cerrar.style.display='none';
-if(btnCal)btnCal.style.display='none';
-}
+if(btnCal)btnCal.style.display='none';}
 if(calWrap&&dias){
 calWrap.style.cssText='width:100%;max-width:100%;overflow:hidden;margin:0;position:static';
 const tarjeta=dias.parentElement;
 tarjeta.style.cssText='background:#fff;border-radius:16px;padding:12px;width:100%;max-width:100%;margin:0 0 16px 0;overflow:hidden;position:static';
-dias.style.display='grid';
+const anio=document.getElementById('cal-anio-completo');
+dias.style.display=(anio&&anio.style.display==='block')?'none':'grid';
 dias.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';
-dias.style.width='100%';
-}
+dias.style.width='100%';}
+// Tarjeta del tema, una sola vez
+if(!document.getElementById('zonaTema')&&panel.innerHTML.includes('Mis categorías')){
+const z=document.createElement('div');
+z.id='zonaTema';z.className='card';
+z.innerHTML=`<h4>🎨 Tema de la aplicación</h4>
+<p>Escoge un color listo:</p>
+<button onclick="presetTema('#ec4899','#a855f7')">🌸 Rosado</button>
+<button onclick="presetTema('#0f172a','#2563eb')">💈 Barbería negro y azul</button>
+<button onclick="presetTema('#2563eb','#06b6d4')">🔵 Azul</button>
+<button onclick="presetTema('#16a34a','#84cc16')">🟢 Verde</button>
+<button onclick="presetTema('#7c3aed','#ec4899')">🟣 Morado</button>
+<button onclick="presetTema('#dc2626','#f97316')">🔴 Rojo</button>
+<button onclick="presetTema('#d97706','#f59e0b')">🟡 Dorado</button>
+<p>O escoge tus colores:</p>
+<p>Color principal:</p>
+<input type="color" id="colorTema1" value="${miNegocio.tema_color1||'#ec4899'}" style="height:70px;padding:4px">
+<p>Color secundario (para el degradado de los botones):</p>
+<input type="color" id="colorTema2" value="${miNegocio.tema_color2||'#a855f7'}" style="height:70px;padding:4px">
+<button onclick="guardarTema()">Guardar tema</button>
+<button class="btnNegro" onclick="quitarTema()">Volver al tema original</button>`;
+panel.appendChild(z);}
 if(!document.getElementById('barraMenu')||
 !document.getElementById('menuMarker')){
 if(!calWrap||!panel.innerHTML.includes('Mis categorías'))return;
@@ -1120,8 +1194,7 @@ op.style.cssText='display:block;width:100%;text-align:left;padding:14px 16px;bac
 op.onclick=()=>{window.__selTitulo=g.titulo;lista.style.display='none';};
 lista.appendChild(op);});
 document.getElementById('btnMenuNegocio').onclick=()=>{
-lista.style.display=lista.style.display==='none'?'block':'none';};
-}
+lista.style.display=lista.style.display==='none'?'block':'none';};}
 const grupos=window.__grupos;if(!grupos)return;
 function adoptar(el){
 if(el.id==='menuMarker'||el.id==='barraMenu'||el.id==='listaMenu'||
@@ -1132,8 +1205,7 @@ const t=h?h.textContent.trim():'';
 const g=grupos.find(g=>t&&(g.titulo===t||t.includes(g.titulo)||
 EXTRAS.some(x=>t.includes(x)&&g.titulo.includes(x))));
 if(g)g.els.push(el);
-else if(EXTRAS.some(x=>el.textContent.includes(x)))el.style.display='none';
-}
+else if(EXTRAS.some(x=>el.textContent.includes(x)))el.style.display='none';}
 [...panel.children].forEach(adoptar);
 [...auth.children].forEach(adoptar);
 const sel=grupos.findIndex(g=>g.titulo===window.__selTitulo);
@@ -1141,163 +1213,12 @@ const i=sel<0?0:sel;
 panel.style.display=i===0?'none':'';
 grupos.forEach((g,j)=>g.els.forEach(e=>{
 if(e!==panel)e.style.display=i===j?'':'none';}));
-const z=document.getElementById('zonaTema');
-if(z)z.style.display='none';
 const tit=document.getElementById('tituloSeccion');
 if(tit)tit.textContent=grupos[i].titulo;
 }catch(e){console.log(e);}
 },400);
 })();
 </script>
-<script>
-// TEMA UNIFICADO + ARREGLOS MIS SELLOS Y AÑO
-function mezclar(hex,p){
-const n=parseInt(hex.slice(1),16);
-let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
-r=Math.round(r+(255-r)*p);g=Math.round(g+(255-g)*p);b=Math.round(b+(255-b)*p);
-return `rgb(${r},${g},${b})`;}
-window.guardarTema=async function(){
-const c1=document.getElementById('colorTema1').value;
-const c2=document.getElementById('colorTema2').value;
-const {error}=await db.from('negocios')
-.update({tema_color1:c1,tema_color2:c2}).eq('id',miNegocio.id);
-if(error){alert('Error: '+error.message);return;}
-miNegocio.tema_color1=c1;miNegocio.tema_color2=c2;
-aplicarTemaManual();alert('Tema guardado ✅ Ya lo ven tus clientes');};
-window.presetTema=function(c1,c2){
-document.getElementById('colorTema1').value=c1;
-document.getElementById('colorTema2').value=c2;
-guardarTema();};
-window.quitarTema=async function(){
-const {error}=await db.from('negocios')
-.update({tema_color1:null,tema_color2:null}).eq('id',miNegocio.id);
-if(error){alert('Error: '+error.message);return;}
-miNegocio.tema_color1=null;miNegocio.tema_color2=null;
-const e=document.getElementById('temaManual');if(e)e.remove();
-alert('Tema original restaurado');};
-function aplicarTemaManual(){
-const neg=negocioActual||miNegocio;
-const c1=neg&&neg.tema_color1;
-const c2=(neg&&neg.tema_color2)||c1;
-if(!c1){const e=document.getElementById('temaManual');if(e)e.remove();return;}
-let e=document.getElementById('temaManual');
-if(!e){e=document.createElement('style');e.id='temaManual';}
-document.head.appendChild(e);
-const boton=`linear-gradient(135deg,${c1},${c2})`;
-e.textContent=`body{background:${mezclar(c1,.93)}!important}
-#authBox{background:${mezclar(c1,.93)}!important}
-h1,h2,h3,h4{color:${c1}!important}
-#barraTop{color:${c1}!important}
-button{background:${boton}!important;color:#fff!important}
-.btnGoogle{background:#fff!important;color:#111!important}
-.btnVerde{background:#16a34a!important}.btnRojo{background:#dc2626!important}
-.btnAzul{background:#2563eb!important}.btnMorado{background:#7c3aed!important}
-.btnAmarillo{background:#f59e0b!important}.btnNegro{background:#111!important}
-nav button{background:${mezclar(c1,.85)}!important;color:${c1}!important}
-nav button.activo{background:${boton}!important;color:#fff!important}
-.card,#panelNegocio,#authForm{border-color:${mezclar(c1,.7)}!important}
-input,select{border-color:${mezclar(c1,.6)}!important}
-.relleno{background:${boton}!important}.barra{background:${mezclar(c1,.85)}!important}`;}
-// Recordar qué pestaña tocó el usuario
-document.addEventListener('click',e=>{
-const b=e.target.closest('nav button');if(!b)return;
-const t=b.textContent.trim();
-if(t==='Mis sellos')window.__vista='sellos';
-if(t==='Mi negocio')window.__vista='negocio';
-},true);
-setInterval(()=>{
-aplicarTemaManual();
-// Arreglo Mis sellos: el panel no se reabre encima
-const auth=document.getElementById('authBox');
-if(window.__vista==='sellos'&&auth)auth.style.display='none';
-// Arreglo año: el mes se esconde cuando se ve el año
-const anio=document.getElementById('cal-anio-completo');
-const dias=document.getElementById('cal-dias');
-if(anio&&dias&&anio.style.display==='block')
-dias.style.setProperty('display','none','important');
-// Mostrar la tarjeta del tema solo en su sección
-const titulo=document.getElementById('tituloSeccion');
-const z0=document.getElementById('zonaTema');
-if(z0&&titulo){
-if(titulo.textContent==='🎨 Tema de la aplicación')
-z0.style.setProperty('display','block','important');
-else z0.style.removeProperty('display');}
-if(!miNegocio||z0)return;
-const panel=document.getElementById('panelNegocio');
-const lista=document.getElementById('listaMenu');
-if(!panel||!lista)return;
-const z=document.createElement('div');
-z.id='zonaTema';z.className='card';z.style.display='none';
-z.innerHTML=`<h4>🎨 Tema de la aplicación</h4>
-<p>Escoge un color listo:</p>
-<button onclick="presetTema('#ec4899','#a855f7')">🌸 Rosado</button>
-<button onclick="presetTema('#0f172a','#2563eb')">💈 Barbería negro y azul</button>
-<button onclick="presetTema('#2563eb','#06b6d4')">🔵 Azul</button>
-<button onclick="presetTema('#16a34a','#84cc16')">🟢 Verde</button>
-<button onclick="presetTema('#7c3aed','#ec4899')">🟣 Morado</button>
-<button onclick="presetTema('#dc2626','#f97316')">🔴 Rojo</button>
-<button onclick="presetTema('#d97706','#f59e0b')">🟡 Dorado</button>
-<p>O escoge tus colores:</p>
-<p>Color principal:</p>
-<input type="color" id="colorTema1" value="${miNegocio.tema_color1||'#ec4899'}" style="height:70px;padding:4px">
-<p>Color secundario (para el degradado de los botones):</p>
-<input type="color" id="colorTema2" value="${miNegocio.tema_color2||'#a855f7'}" style="height:70px;padding:4px">
-<button onclick="guardarTema()">Guardar tema</button>
-<button class="btnNegro" onclick="quitarTema()">Volver al tema original</button>`;
-panel.appendChild(z);
-const op=document.createElement('button');
-op.id='btnTemaMenu';op.textContent='🎨 Tema de la aplicación';
-op.style.cssText='display:block;width:100%;text-align:left;padding:14px 16px;background:#fff;color:#111;border:none;border-bottom:1px solid #f0f0f0;font-size:16px;margin:0;border-radius:0';
-op.onclick=()=>{
-window.__selTitulo='🎨 Tema de la aplicación';
-[...panel.children].forEach(e=>e.style.display='none');
-const cal=document.getElementById('zonaCalendarioFijo');
-if(cal)cal.style.display='none';
-z.style.setProperty('display','block','important');
-document.getElementById('tituloSeccion').textContent='🎨 Tema de la aplicación';
-lista.style.display='none';};
-lista.appendChild(op);
-},500);
-</script>
- <script>
-// ARREGLO FINAL: EDITAR MI NEGOCIO + TEMA + CALENDARIO SIN BRINCOS
-setInterval(()=>{
-const tit=document.getElementById('tituloSeccion');
-const titulo=tit?tit.textContent:'';
-const editar=document.getElementById('zonaEditar');
-const tema=document.getElementById('zonaTema');
-const lista=document.getElementById('listaMenu');
-const dias=document.getElementById('cal-dias');
-const anio=document.getElementById('cal-anio-completo');
-if(dias&&!(anio&&anio.style.display==='block'))
-dias.style.setProperty('display','grid','important');
-if(lista&&!document.getElementById('btnEditarMenu')){
-const op=document.createElement('button');
-op.id='btnEditarMenu';op.textContent='✏️ Editar mi negocio';
-op.style.cssText='display:block;width:100%;text-align:left;padding:14px 16px;background:#fff;color:#111;border:none;border-bottom:1px solid #f0f0f0;font-size:16px;margin:0;border-radius:0';
-op.onclick=()=>{window.__selTitulo='✏️ Editar mi negocio';lista.style.display='none';};
-lista.appendChild(op);}
-if(window.__selTitulo==='✏️ Editar mi negocio'){
-if(tit)tit.textContent='✏️ Editar mi negocio';
-const panel=document.getElementById('panelNegocio');
-if(panel)panel.style.display='';
-(window.__grupos||[]).forEach(g=>g.els.forEach(e=>e.style.display='none'));
-const cal=document.getElementById('zonaCalendarioFijo');
-if(cal)cal.style.display='none';
-if(editar)editar.style.setProperty('display','block','important');
-if(tema)tema.style.setProperty('display','none','important');
-return;}
-if(editar&&!titulo.includes('Editar mi negocio'))
-editar.style.setProperty('display','none','important');
-else if(editar)editar.style.removeProperty('display');
-if(tema&&!titulo.includes('Tema de la aplicación'))
-tema.style.setProperty('display','none','important');
-},200);
-  if(dias&&!window.__obsCal){window.__obsCal=true;
-new MutationObserver(()=>{
-const a=document.getElementById('cal-anio-completo');
-if(!(a&&a.style.display==='block'))
-dias.style.setProperty('display','grid','important');
-}).observe(dias,{attributes:true,attributeFilter:['style']});}
- </script>
+</body>
+</html>
 </body></html>
