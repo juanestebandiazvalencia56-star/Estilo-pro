@@ -52,7 +52,7 @@ body.barberia .btnRojo{background:#dc2626}body.barberia .btnNegro{background:#0f
 <script>
 function irAZona(id){
  document.getElementById('pantallaPerfil')?.remove();
- const tab=[...document.querySelectorAll('button,div,li,a')].find(e=>e.textContent.trim()==='🏪 Mi negocio'||e.textContent.trim()==='Mi negocio');
+  const tab=[...document.querySelectorAll('button')].find(e=>e.textContent.trim().endsWith('Mi negocio'));
  if(tab)tab.click();
  setTimeout(()=>{
   const panel=document.getElementById('panelNegocio');
