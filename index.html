@@ -1023,200 +1023,145 @@ return insertOriginal(datos);
 return consulta;
 };
 </script>
- <script>
-// PANEL + MENÚ + TEMA: UN SOLO BLOQUE
+  <script>
+// PANEL + MENÚ + TEMA
 (function(){
-if(!document.getElementById('fixAncho')){
-const st=document.createElement('style');st.id='fixAncho';
-st.textContent='html,body{overflow-x:hidden!important;max-width:100vw!important}'+
-'*{box-sizing:border-box!important}'+
-'img,canvas,svg{max-width:100%!important;height:auto!important}'+
-'input,select,textarea,button{max-width:100%!important}'+
-'#authBox,#panelNegocio{max-width:100vw!important;overflow-x:hidden!important}';
-document.head.appendChild(st);}
-const EXTRAS=['Ingresos del mes','Foto de mi negocio','Registrar cobro',
-'Últimos cobros','Duración de servicios','Editar mi negocio',
-'Tema de la aplicación'];
+const st=document.createElement('style');
+st.textContent='html,body{overflow-x:hidden!important;max-width:100vw!important}*{box-sizing:border-box!important}img{max-width:100%!important;height:auto!important}input,select,textarea,button{max-width:100%!important}';
+document.head.appendChild(st);
+const EXTRAS=['Ingresos del mes','Foto de mi negocio','Registrar cobro','Duración de servicios','Editar mi negocio','Tema de la aplicación','Sumar sello sin cita','Cancelar una cita','Compartir mi negocio','Promociones'];
 window.__selTitulo=window.__selTitulo||'📅 Calendario';
-document.addEventListener('click',e=>{
-const b=e.target.closest('nav button');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest('nav button');if(!b)return;
 const t=b.textContent.trim();
 if(t==='Mis sellos')window.__vista='sellos';
 if(t==='Mi negocio')window.__vista='negocio';},true);
-function mezclar(hex,p){
-const n=parseInt(hex.slice(1),16);
-let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
-r=Math.round(r+(255-r)*p);g=Math.round(g+(255-g)*p);b=Math.round(b+(255-b)*p);
-return `rgb(${r},${g},${b})`;}
-window.guardarTema=async function(){
-const c1=document.getElementById('colorTema1').value;
-const c2=document.getElementById('colorTema2').value;
-const {error}=await db.from('negocios')
-.update({tema_color1:c1,tema_color2:c2}).eq('id',miNegocio.id);
-if(error){alert('Error: '+error.message);return;}
-miNegocio.tema_color1=c1;miNegocio.tema_color2=c2;
-window.__temaAplicado='';alert('Tema guardado ✅ Ya lo ven tus clientes');};
-window.presetTema=function(c1,c2){
-document.getElementById('colorTema1').value=c1;
-document.getElementById('colorTema2').value=c2;guardarTema();};
-window.quitarTema=async function(){
-const {error}=await db.from('negocios')
-.update({tema_color1:null,tema_color2:null}).eq('id',miNegocio.id);
-if(error){alert('Error: '+error.message);return;}
-miNegocio.tema_color1=null;miNegocio.tema_color2=null;
-window.__temaAplicado='';alert('Tema original restaurado');};
-function aplicarTemaManual(){
-const neg=negocioActual||miNegocio;
-const c1=neg&&neg.tema_color1;
-const c2=(neg&&neg.tema_color2)||c1;
+function mezclar(hex,p){const n=parseInt(hex.slice(1),16);
+const f=v=>Math.round(v+(255-v)*p);
+return `rgb(${f(n>>16&255)},${f(n>>8&255)},${f(n&255)})`;}
+async function guardarColores(c1,c2){
+const {error}=await db.from('negocios').update({tema_color1:c1,tema_color2:c2}).eq('id',miNegocio.id);
+if(error)return alert('Error: '+error.message);
+miNegocio.tema_color1=c1;miNegocio.tema_color2=c2;window.__temaAplicado='';
+alert(c1?'Tema guardado ✅':'Tema original restaurado');}
+window.guardarTema=()=>guardarColores(colorTema1.value,colorTema2.value);
+window.presetTema=(c1,c2)=>guardarColores(c1,c2);
+window.quitarTema=()=>guardarColores(null,null);
+function aplicarTema(){
+const neg=negocioActual||miNegocio,c1=neg&&neg.tema_color1,c2=(neg&&neg.tema_color2)||c1;
 const clave=(c1||'')+'|'+(c2||'');
-if(window.__temaAplicado===clave)return;
-window.__temaAplicado=clave;
-if(!c1){const e=document.getElementById('temaManual');if(e)e.remove();return;}
+if(window.__temaAplicado===clave)return;window.__temaAplicado=clave;
 let e=document.getElementById('temaManual');
+if(!c1){if(e)e.remove();return;}
 if(!e){e=document.createElement('style');e.id='temaManual';document.head.appendChild(e);}
-const boton=`linear-gradient(135deg,${c1},${c2})`;
-e.textContent=`body{background:${mezclar(c1,.93)}!important}
-#authBox{background:${mezclar(c1,.93)}!important}
-h1,h2,h3,h4{color:${c1}!important}
-#barraTop{color:${c1}!important}
-button{background:${boton}!important;color:#fff!important}
-.btnGoogle{background:#fff!important;color:#111!important}
-.btnVerde{background:#16a34a!important}.btnRojo{background:#dc2626!important}
-.btnAzul{background:#2563eb!important}.btnMorado{background:#7c3aed!important}
-.btnAmarillo{background:#f59e0b!important}.btnNegro{background:#111!important}
-nav button{background:${mezclar(c1,.85)}!important;color:${c1}!important}
-nav button.activo{background:${boton}!important;color:#fff!important}
-.card,#panelNegocio,#authForm{border-color:${mezclar(c1,.7)}!important}
-input,select{border-color:${mezclar(c1,.6)}!important}
-.relleno{background:${boton}!important}.barra{background:${mezclar(c1,.85)}!important}`;}
+const deg=`linear-gradient(135deg,${c1},${c2})`;
+e.textContent=`body,#authBox{background:${mezclar(c1,.93)}!important}h1,h2,h3,h4,#barraTop{color:${c1}!important}button{background:${deg}!important;color:#fff!important}.btnGoogle{background:#fff!important;color:#111!important}.btnVerde{background:#16a34a!important}.btnRojo{background:#dc2626!important}.btnAzul{background:#2563eb!important}.btnMorado{background:#7c3aed!important}.btnAmarillo{background:#f59e0b!important}.btnNegro{background:#111!important}nav button{background:${mezclar(c1,.85)}!important;color:${c1}!important}nav button.activo{background:${deg}!important;color:#fff!important}.relleno{background:${deg}!important}`;}
+</script>
+ <script>
+// PANEL + MENÚ (parte 2)
 setInterval(()=>{
 try{
-aplicarTemaManual();
-const panel=document.getElementById('panelNegocio');
-const auth=document.getElementById('authBox');
+aplicarTema();
+const panel=document.getElementById('panelNegocio'),auth=document.getElementById('authBox');
 if(window.__vista==='sellos'&&auth)auth.style.display='none';
-const bolitas=document.getElementById('bolitasFix');
-if(bolitas){bolitas.style.display=
-(miNegocio&&auth&&auth.style.display==='block')?'flex':'none';
-bolitas.style.left='12px';bolitas.style.bottom='12px';bolitas.style.zIndex='999';}
+const bol=document.getElementById('bolitasFix');
+if(bol){bol.style.display=(miNegocio&&auth&&auth.style.display==='block')?'flex':'none';
+bol.style.left='12px';bol.style.bottom='12px';bol.style.zIndex='999';}
 const salir=document.getElementById('btnSalir');
-if(salir&&usuarioActual){salir.style.display='block';
-salir.style.position='fixed';salir.style.top='12px';salir.style.right='12px';
-salir.style.left='auto';salir.style.width='auto';salir.style.zIndex='10002';}
-if(usuarioActual){
-const ini=document.getElementById('pantallaInicio');
-if(ini)ini.remove();
-const form=document.getElementById('authForm');
-if(form&&miNegocio)form.style.display='none';}
-const tabs=[...document.querySelectorAll('button')]
-.filter(b=>['Mis sellos','Mi negocio'].includes(b.textContent.trim()));
-if(tabs.length===2&&tabs[0].parentElement===tabs[1].parentElement){
-tabs[0].parentElement.style.cssText+='display:flex;width:100%;max-width:100%';
-tabs.forEach(b=>{b.style.flex='1';b.style.width='auto';});}
+if(salir&&usuarioActual)salir.style.cssText='display:block;position:fixed;top:12px;right:12px;width:auto;z-index:10002';
+if(usuarioActual){document.getElementById('pantallaInicio')?.remove();
+const f=document.getElementById('authForm');if(f&&miNegocio)f.style.display='none';}
 if(!miNegocio||!panel||!auth)return;
 auth.style.paddingBottom='90px';
 const dias=document.getElementById('cal-dias');
-let calWrap=document.getElementById('zonaCalendarioFijo');
-if(dias&&!calWrap&&panel.innerHTML.includes('Mis categorías')){
+let cal=document.getElementById('zonaCalendarioFijo');
+if(dias&&!cal&&panel.innerHTML.includes('Mis categorías')){
 const tarjeta=dias.parentElement,modal=tarjeta.parentElement;
-const btnCal=[...document.querySelectorAll('button')]
-.find(b=>b.textContent.includes('📅 Calendario'));
-if(btnCal)btnCal.click();
-calWrap=document.createElement('div');calWrap.id='zonaCalendarioFijo';
-calWrap.appendChild(tarjeta);auth.insertBefore(calWrap,panel);
+const bc=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('📅 Calendario'));
+if(bc)bc.click();
+cal=document.createElement('div');cal.id='zonaCalendarioFijo';
+cal.appendChild(tarjeta);auth.insertBefore(cal,panel);
 modal.style.display='none';
-const cerrar=document.getElementById('cal-cerrar');
-if(cerrar)cerrar.style.display='none';
-if(btnCal)btnCal.style.display='none';}
-if(calWrap&&dias){
-calWrap.style.cssText='width:100%;max-width:100%;overflow:hidden;margin:0;position:static';
-const tarjeta=dias.parentElement;
-tarjeta.style.cssText='background:#fff;border-radius:16px;padding:12px;width:100%;max-width:100%;margin:0 0 16px 0;overflow:hidden;position:static';
-const anio=document.getElementById('cal-anio-completo');
+const ce=document.getElementById('cal-cerrar');if(ce)ce.style.display='none';
+if(bc)bc.style.display='none';}
+if(cal&&dias){const anio=document.getElementById('cal-anio-completo');
+dias.parentElement.style.cssText='background:#fff;border-radius:16px;padding:12px;width:100%;margin:0 0 16px;overflow:hidden';
 dias.style.display=(anio&&anio.style.display==='block')?'none':'grid';
-dias.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';
-dias.style.width='100%';}
-// Tarjeta del tema, una sola vez
+dias.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';}
 if(!document.getElementById('zonaTema')&&panel.innerHTML.includes('Mis categorías')){
-const z=document.createElement('div');
-z.id='zonaTema';z.className='card';
+const z=document.createElement('div');z.id='zonaTema';z.className='card';
 z.innerHTML=`<h4>🎨 Tema de la aplicación</h4>
-<p>Escoge un color listo:</p>
+<p>Atajos:</p>
 <button onclick="presetTema('#ec4899','#a855f7')">🌸 Rosado</button>
-<button onclick="presetTema('#0f172a','#2563eb')">💈 Barbería negro y azul</button>
+<button onclick="presetTema('#0f172a','#2563eb')">💈 Negro y azul</button>
 <button onclick="presetTema('#2563eb','#06b6d4')">🔵 Azul</button>
 <button onclick="presetTema('#16a34a','#84cc16')">🟢 Verde</button>
 <button onclick="presetTema('#7c3aed','#ec4899')">🟣 Morado</button>
-<button onclick="presetTema('#dc2626','#f97316')">🔴 Rojo</button>
-<button onclick="presetTema('#d97706','#f59e0b')">🟡 Dorado</button>
-<p>O escoge tus colores:</p>
+<p>O escoge en la paleta, el color que quieras:</p>
 <p>Color principal:</p>
-<input type="color" id="colorTema1" value="${miNegocio.tema_color1||'#ec4899'}" style="height:70px;padding:4px">
-<p>Color secundario (para el degradado de los botones):</p>
-<input type="color" id="colorTema2" value="${miNegocio.tema_color2||'#a855f7'}" style="height:70px;padding:4px">
+<input type="color" id="colorTema1" value="${miNegocio.tema_color1||'#ec4899'}" style="height:80px;padding:4px">
+<p>Color secundario:</p>
+<input type="color" id="colorTema2" value="${miNegocio.tema_color2||'#a855f7'}" style="height:80px;padding:4px">
 <button onclick="guardarTema()">Guardar tema</button>
-<button class="btnNegro" onclick="quitarTema()">Volver al tema original</button>`;
+<button class="btnNegro" onclick="quitarTema()">Tema original</button>`;
 panel.appendChild(z);}
-if(!document.getElementById('barraMenu')||
-!document.getElementById('menuMarker')){
-if(!calWrap||!panel.innerHTML.includes('Mis categorías'))return;
-const bv=document.getElementById('barraMenu');if(bv)bv.remove();
-const lv=document.getElementById('listaMenu');if(lv)lv.remove();
-const grupos=[{titulo:'📅 Calendario',els:[calWrap]}];
-const unidades=[];
-function expandir(el){
-const hs=el.querySelectorAll('h3,h4');
+if(!document.getElementById('menuMarker')){
+if(!cal||!panel.innerHTML.includes('Mis categorías'))return;
+document.getElementById('barraMenu')?.remove();
+document.getElementById('listaMenu')?.remove();
+const grupos=[{titulo:'📅 Calendario',els:[cal]}],unidades=[];
+const expandir=el=>{const hs=el.querySelectorAll('h3,h4');
 if(hs.length>1&&el.children.length>1)[...el.children].forEach(expandir);
-else unidades.push(el);}
+else unidades.push(el);};
 [...panel.children].forEach(expandir);
 let actual=null;
 unidades.forEach(el=>{
+const esp={zonaPromos:'🎁 Promociones',zonaCompartir:'📲 Compartir mi negocio'}[el.id];
+if(esp){let g=grupos.find(x=>x.titulo===esp);
+if(!g){g={titulo:esp,els:[]};grupos.push(g);}
+g.els.push(el);actual=null;return;}
 const h=el.matches('h3,h4')?el:el.querySelector('h3,h4');
 if(h){actual={titulo:h.textContent.trim(),els:[]};grupos.push(actual);}
 if(!actual){actual={titulo:'Inicio',els:[]};grupos.push(actual);}
 actual.els.push(el);});
-EXTRAS.forEach(t=>{
-if(!grupos.some(g=>g.titulo.includes(t)))
+EXTRAS.forEach(t=>{if(!grupos.some(g=>g.titulo.includes(t)))
 grupos.push({titulo:t,els:[]});});
 window.__grupos=grupos;
 const marker=document.createElement('div');marker.id='menuMarker';
 marker.style.display='none';panel.appendChild(marker);
 const barra=document.createElement('div');barra.id='barraMenu';
-barra.style.cssText='position:sticky;top:0;z-index:999;background:#fff;padding:8px 0;display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee;width:100%';
+barra.style.cssText='position:sticky;top:0;z-index:999;background:#fff;padding:8px 0;display:flex;gap:10px;align-items:center;border-bottom:1px solid #eee';
 barra.innerHTML='<button id="btnMenuNegocio" style="width:auto;font-size:26px;background:none;color:#111;padding:4px 10px;margin:0">☰</button><b id="tituloSeccion"></b>';
 const lista=document.createElement('div');lista.id='listaMenu';
-lista.style.cssText='display:none;position:sticky;top:52px;z-index:999;background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;margin-bottom:12px;width:100%';
-auth.insertBefore(lista,calWrap);auth.insertBefore(barra,lista);
-grupos.forEach(g=>{
-const op=document.createElement('button');op.textContent=g.titulo;
+lista.style.cssText='display:none;position:sticky;top:52px;z-index:999;background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;margin-bottom:12px';
+auth.insertBefore(lista,cal);auth.insertBefore(barra,lista);
+grupos.forEach(g=>{const op=document.createElement('button');
+op.textContent=g.titulo;
 op.style.cssText='display:block;width:100%;text-align:left;padding:14px 16px;background:#fff;color:#111;border:none;border-bottom:1px solid #f0f0f0;font-size:16px;margin:0;border-radius:0';
 op.onclick=()=>{window.__selTitulo=g.titulo;lista.style.display='none';};
 lista.appendChild(op);});
-document.getElementById('btnMenuNegocio').onclick=()=>{
-lista.style.display=lista.style.display==='none'?'block':'none';};}
+document.getElementById('btnMenuNegocio').onclick=()=>
+lista.style.display=lista.style.display==='none'?'block':'none';}
 const grupos=window.__grupos;if(!grupos)return;
-function adoptar(el){
-if(el.id==='menuMarker'||el.id==='barraMenu'||el.id==='listaMenu'||
-el.id==='zonaCalendarioFijo'||el===panel)return;
+const adoptar=el=>{
+const esp={zonaPromos:'Promociones',zonaCompartir:'Compartir'}[el.id];
+if(esp){const g=grupos.find(x=>x.titulo.includes(esp));
+if(g&&!g.els.includes(el))g.els.push(el);return;}
+if(['menuMarker','barraMenu','listaMenu','zonaCalendarioFijo'].includes(el.id)||el===panel)return;
 if(grupos.some(g=>g.els.includes(el)))return;
-const h=el.querySelector('h2,h3,h4');
-const t=h?h.textContent.trim():'';
+const h=el.querySelector('h2,h3,h4'),t=h?h.textContent.trim():'';
 const g=grupos.find(g=>t&&(g.titulo===t||t.includes(g.titulo)||
 EXTRAS.some(x=>t.includes(x)&&g.titulo.includes(x))));
 if(g)g.els.push(el);
-else if(EXTRAS.some(x=>el.textContent.includes(x)))el.style.display='none';}
+else if(EXTRAS.some(x=>el.textContent.includes(x)))el.style.display='none';};
 [...panel.children].forEach(adoptar);
 [...auth.children].forEach(adoptar);
-const sel=grupos.findIndex(g=>g.titulo===window.__selTitulo);
-const i=sel<0?0:sel;
+let i=grupos.findIndex(g=>g.titulo===window.__selTitulo);if(i<0)i=0;
 panel.style.display=i===0?'none':'';
-grupos.forEach((g,j)=>g.els.forEach(e=>{
-if(e!==panel)e.style.display=i===j?'':'none';}));
+grupos.forEach((g,j)=>g.els.forEach(e=>{if(e!==panel)e.style.display=i===j?'':'none';}));
 const tit=document.getElementById('tituloSeccion');
 if(tit)tit.textContent=grupos[i].titulo;
 }catch(e){console.log(e);}
 },400);
 })();
-</script>
+ </script>
 </body></html>
