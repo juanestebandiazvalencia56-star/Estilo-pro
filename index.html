@@ -976,7 +976,7 @@ for(let d=1;d<=ultimo;d++){
 const fecha=anio+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 const n=porDia[fecha]||0;
 let fondo='#fff';
-if(bloqueados.has(fecha))fondo='#d1d5db';
+if(bloqueados.has(fecha))fondo='#ef4444';
 else if(n>=cupo)fondo='#22c55e';
 else if(n>0)fondo='#facc15';
 html+=`<div style="background:${fondo};border:1px solid #e5e7eb;
