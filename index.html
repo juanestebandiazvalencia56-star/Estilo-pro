@@ -1294,5 +1294,11 @@ else if(editar)editar.style.removeProperty('display');
 if(tema&&!titulo.includes('Tema de la aplicación'))
 tema.style.setProperty('display','none','important');
 },200);
+  if(dias&&!window.__obsCal){window.__obsCal=true;
+new MutationObserver(()=>{
+const a=document.getElementById('cal-anio-completo');
+if(!(a&&a.style.display==='block'))
+dias.style.setProperty('display','grid','important');
+}).observe(dias,{attributes:true,attributeFilter:['style']});}
  </script>
 </body></html>
