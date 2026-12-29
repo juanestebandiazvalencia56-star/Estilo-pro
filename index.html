@@ -52,6 +52,21 @@ body.barberia .btnRojo{background:#dc2626}body.barberia .btnNegro{background:#0f
 <script>
 function irAZona(id){
  document.getElementById('pantallaPerfil')?.remove();
+ abrirAuth();
+ let intentos=0;
+ const espera=setInterval(()=>{
+  intentos++;
+  const panel=document.getElementById('panelNegocio');
+  const zona=document.getElementById(id);
+  if(panel&&zona&&panel.innerHTML.includes('Mis categorías')){
+   [...panel.children].forEach(hijo=>{hijo.style.display=hijo===zona?'':'none';});
+   zona.scrollIntoView({block:'start'});
+   clearInterval(espera);
+  }
+  if(intentos>25)clearInterval(espera);
+ },400);
+}
+ document.getElementById('pantallaPerfil')?.remove();
   const tab=[...document.querySelectorAll('button')].find(e=>e.textContent.trim().endsWith('Mi negocio'));
  if(tab)tab.click();
  setTimeout(()=>{
