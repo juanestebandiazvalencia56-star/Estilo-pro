@@ -992,8 +992,10 @@ const tarjeta=dias.parentElement,modal=tarjeta.parentElement;
 const btnCal=[...document.querySelectorAll('button')]
 .find(b=>b.textContent.includes('📅 Calendario'));
 if(btnCal)btnCal.click();
-tarjeta.style.cssText='background:#fff;border-radius:16px;padding:16px;width:100%;box-sizing:border-box;margin-bottom:16px';
+tarjeta.style.cssText='background:#fff;border-radius:16px;padding:16px;width:100%;max-width:100%;box-sizing:border-box;margin-bottom:16px;overflow:hidden';
 calWrap=document.createElement('div');calWrap.id='zonaCalendarioFijo';
+calWrap.style.cssText='width:100%;max-width:100%;overflow:hidden;box-sizing:border-box';
+dias.style.gridTemplateColumns='repeat(7,1fr)';
 calWrap.appendChild(tarjeta);
 auth.insertBefore(calWrap,panel);
 modal.style.display='none';
@@ -1012,13 +1014,14 @@ actual.els.push(el);
 const marker=document.createElement('div');marker.id='menuMarker';
 marker.style.display='none';panel.appendChild(marker);
 const barra=document.createElement('div');barra.id='barraMenu';
-barra.style.cssText='position:sticky;top:0;z-index:999;background:#fff;padding:8px 0;display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee';
+barra.style.cssText='position:sticky;top:0;z-index:999;background:#fff;padding:8px 0;display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee;width:100%;box-sizing:border-box';
 barra.innerHTML='<button id="btnMenuNegocio" style="width:auto;font-size:26px;background:none;color:#111;padding:4px 10px;margin:0">☰</button><b id="tituloSeccion"></b>';
 const lista=document.createElement('div');lista.id='listaMenu';
-lista.style.cssText='display:none;position:sticky;top:52px;z-index:999;background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;margin-bottom:12px';
+lista.style.cssText='display:none;position:sticky;top:52px;z-index:999;background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;margin-bottom:12px;width:100%;box-sizing:border-box';
 if(calWrap){auth.insertBefore(lista,calWrap);auth.insertBefore(barra,lista);}
 else{auth.insertBefore(lista,panel);auth.insertBefore(barra,lista);}
 function ver(i){
+panel.style.display=(i===0&&calWrap)?'none':'';
 grupos.forEach((g,j)=>g.els.forEach(e=>e.style.display=i===j?'':'none'));
 const z=document.getElementById('zonaTema');
 if(z)z.style.display='none';
@@ -1034,6 +1037,7 @@ ver(0);
 }catch(e){console.log(e);}
 },400);
 })();
+ </script>
 </script>
 // TEMA DE LA APLICACION
 const TEMAS={
