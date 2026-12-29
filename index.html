@@ -1177,8 +1177,6 @@ ${n.foto_url?`<img src="${n.foto_url}" style="width:140px;height:140px;border-ra
 <p>📲 ${n.whatsapp||''}</p>
 <p>📍 ${n.direccion||''}</p>
 <p>🎁 ${n.premio_descripcion||''} con ${n.sellos_para_premio||5} sellos</p>
-<button class="btnVerde" onclick="irAZona('zonaEditar')">✏️ Editar mi negocio</button>
-<button onclick="irAZona('zonaFoto')">📷 Cambiar foto</button>
 </div>`;
 document.body.appendChild(d);}
 document.addEventListener('click',e=>{
