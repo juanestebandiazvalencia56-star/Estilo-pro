@@ -1025,16 +1025,61 @@ grupos.forEach((g,j)=>g.els.forEach(e=>e.style.display=i===j?'':'none'));
 document.getElementById('tituloSeccion').textContent=grupos[i].titulo;
 lista.style.display='none';}
 grupos.forEach((g,i)=>{
-const op=document.createElement('button');op.textContent=g.titulo;
-op.style.cssText='display:block;width:100%;text-align:left;padding:14px 16px;background:#fff;color:#111;border:none;border-bottom:1px solid #f0f0f0;font-size:16px;margin:0;border-radius:0';
-op.onclick=()=>ver(i);lista.appendChild(op);});
-document.getElementById('btnMenuNegocio').onclick=()=>{
-lista.style.display=lista.style.display==='none'?'block':'none';};
-ver(0);
-}catch(e){console.log(e);}
-},500);
-})();
- </script>
+<script>
+// TEMA DE LA APLICACION
+const TEMAS={
+rosado:{fondo:'#fff7f9',color:'#be185d',boton:'linear-gradient(135deg,#ec4899,#a855f7)',borde:'#fbcfe8',suave:'#fce7f3'},
+barberia:{fondo:'#f8fafc',color:'#0f172a',boton:'linear-gradient(135deg,#0f172a,#2563eb)',borde:'#cbd5e1',suave:'#e2e8f0'},
+azul:{fondo:'#eff6ff',color:'#1d4ed8',boton:'linear-gradient(135deg,#2563eb,#06b6d4)',borde:'#bfdbfe',suave:'#dbeafe'},
+verde:{fondo:'#f0fdf4',color:'#15803d',boton:'linear-gradient(135deg,#16a34a,#84cc16)',borde:'#bbf7d0',suave:'#dcfce7'},
+morado:{fondo:'#faf5ff',color:'#7c3aed',boton:'linear-gradient(135deg,#7c3aed,#ec4899)',borde:'#e9d5ff',suave:'#f3e8ff'},
+rojo:{fondo:'#fef2f2',color:'#b91c1c',boton:'linear-gradient(135deg,#dc2626,#f97316)',borde:'#fecaca',suave:'#fee2e2'},
+dorado:{fondo:'#fffbeb',color:'#92400e',boton:'linear-gradient(135deg,#d97706,#f59e0b)',borde:'#fde68a',suave:'#fef3c7'}
+};
+window.elegirTema=function(nombre){
+localStorage.setItem('temaApp',nombre);aplicarTemaManual();
+alert('Tema guardado ✅');
+};
+function aplicarTemaManual(){
+const t=TEMAS[localStorage.getItem('temaApp')];if(!t)return;
+let e=document.getElementById('temaManual');
+if(!e){e=document.createElement('style');e.id='temaManual';}
+document.head.appendChild(e);
+e.textContent=`body{background:${t.fondo}!important}
+#authBox{background:${t.fondo}!important}
+h1,h2,h3,h4{color:${t.color}!important}
+#barraTop{color:${t.color}!important}
+button{background:${t.boton}!important;color:#fff!important}
+.btnGoogle{background:#fff!important;color:#111!important}
+.btnVerde{background:#16a34a!important}.btnRojo{background:#dc2626!important}
+.btnAzul{background:#2563eb!important}.btnMorado{background:#7c3aed!important}
+.btnAmarillo{background:#f59e0b!important}.btnNegro{background:#111!important}
+nav button{background:${t.suave}!important;color:${t.color}!important}
+nav button.activo{background:${t.boton}!important;color:#fff!important}
+.card,#panelNegocio,#authForm{border-color:${t.borde}!important}
+input,select{border-color:${t.borde}!important}
+.relleno{background:${t.boton}!important}.barra{background:${t.suave}!important}`;
+}
+setInterval(()=>{
+aplicarTemaManual();
+if(!miNegocio||document.getElementById('zonaTema'))return;
+const panel=document.getElementById('panelNegocio');
+if(!panel||!panel.innerHTML.includes('Mis citas'))return;
+const z=document.createElement('div');
+z.id='zonaTema';z.className='card';
+z.innerHTML=`<h4>🎨 Tema de la aplicación</h4>
+<p>Escoge el color de tu negocio:</p>
+<button onclick="elegirTema('rosado')">🌸 Rosado</button>
+<button onclick="elegirTema('barberia')">💈 Barbería negro y azul</button>
+<button onclick="elegirTema('azul')">🔵 Azul</button>
+<button onclick="elegirTema('verde')">🟢 Verde</button>
+<button onclick="elegirTema('morado')">🟣 Morado</button>
+<button onclick="elegirTema('rojo')">🔴 Rojo</button>
+<button onclick="elegirTema('dorado')">🟡 Dorado</button>`;
+panel.appendChild(z);
+const m=document.getElementById('menuMarker');if(m)m.remove();
+},800);
+</script>
   <script>
 // TEMA SEGUN GENERO DEL DUENO
 function aplicarGenero(g){
