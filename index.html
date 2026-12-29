@@ -85,6 +85,12 @@ setInterval(()=>{
   mini.src=miNegocio.foto_url;
   mini.style.display='block';
  }
+  document.querySelectorAll('button,div,li,a').forEach(e=>{
+  const t=e.textContent.trim();
+  if((t.endsWith('Editar mi negocio')||t.endsWith('Foto de mi negocio'))&&t.length<40&&!e.closest('#panelNegocio')&&!e.closest('#pantallaPerfil')){
+   e.style.display='none';
+  }
+ });
 },700);
 </script>
 <h1>✂️ Estilo Pro</h1>
