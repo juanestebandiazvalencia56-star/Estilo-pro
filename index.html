@@ -957,10 +957,10 @@ return insertOriginal(datos);
 }
 return consulta;
 };
+</script>
  <script>
 // PANEL FINAL: ENTRA DIRECTO + CALENDARIO + MENÚ + BOLITAS + SALIR
 (function(){
-let desde=null;
 setInterval(()=>{
 try{
 const panel=document.getElementById('panelNegocio');
@@ -978,19 +978,16 @@ const form=document.getElementById('authForm');
 if(form&&miNegocio)form.style.display='none';
 }
 if(!miNegocio||!panel||!auth)return;
-if(document.getElementById('barraMenu')){
-if(document.getElementById('menuMarker'))return;
-document.getElementById('barraMenu').remove();
-const l=document.getElementById('listaMenu');if(l)l.remove();
-desde=null;return;
-}
+if(document.getElementById('barraMenu')&&
+document.getElementById('menuMarker'))return;
+const barraVieja=document.getElementById('barraMenu');
+if(barraVieja)barraVieja.remove();
+const listaVieja=document.getElementById('listaMenu');
+if(listaVieja)listaVieja.remove();
 if(!panel.innerHTML.includes('Mis categorías'))return;
-if(!desde){desde=Date.now();return;}
-if(Date.now()-desde<800)return;
 const dias=document.getElementById('cal-dias');
-if(!dias)return;
 let calWrap=document.getElementById('zonaCalendarioFijo');
-if(!calWrap){
+if(dias&&!calWrap){
 const tarjeta=dias.parentElement,modal=tarjeta.parentElement;
 const btnCal=[...document.querySelectorAll('button')]
 .find(b=>b.textContent.includes('📅 Calendario'));
@@ -1004,7 +1001,7 @@ const cerrar=document.getElementById('cal-cerrar');
 if(cerrar)cerrar.style.display='none';
 if(btnCal)btnCal.style.display='none';
 }
-const grupos=[{titulo:'📅 Calendario',els:[calWrap]}];
+const grupos=calWrap?[{titulo:'📅 Calendario',els:[calWrap]}]:[];
 let actual=null;
 [...panel.children].forEach(el=>{
 const h=el.matches('h3,h4')?el:el.querySelector('h3,h4');
@@ -1019,13 +1016,25 @@ barra.style.cssText='position:sticky;top:0;z-index:999;background:#fff;padding:8
 barra.innerHTML='<button id="btnMenuNegocio" style="width:auto;font-size:26px;background:none;color:#111;padding:4px 10px;margin:0">☰</button><b id="tituloSeccion"></b>';
 const lista=document.createElement('div');lista.id='listaMenu';
 lista.style.cssText='display:none;position:sticky;top:52px;z-index:999;background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;margin-bottom:12px';
-auth.insertBefore(lista,calWrap);auth.insertBefore(barra,lista);
+if(calWrap){auth.insertBefore(lista,calWrap);auth.insertBefore(barra,lista);}
+else{auth.insertBefore(lista,panel);auth.insertBefore(barra,lista);}
 function ver(i){
 grupos.forEach((g,j)=>g.els.forEach(e=>e.style.display=i===j?'':'none'));
+const z=document.getElementById('zonaTema');
+if(z)z.style.display='none';
 document.getElementById('tituloSeccion').textContent=grupos[i].titulo;
 lista.style.display='none';}
 grupos.forEach((g,i)=>{
-<script>
+const op=document.createElement('button');op.textContent=g.titulo;
+op.style.cssText='display:block;width:100%;text-align:left;padding:14px 16px;background:#fff;color:#111;border:none;border-bottom:1px solid #f0f0f0;font-size:16px;margin:0;border-radius:0';
+op.onclick=()=>ver(i);lista.appendChild(op);});
+document.getElementById('btnMenuNegocio').onclick=()=>{
+lista.style.display=lista.style.display==='none'?'block':'none';};
+ver(0);
+}catch(e){console.log(e);}
+},400);
+})();
+</script>
 // TEMA DE LA APLICACION
 const TEMAS={
 rosado:{fondo:'#fff7f9',color:'#be185d',boton:'linear-gradient(135deg,#ec4899,#a855f7)',borde:'#fbcfe8',suave:'#fce7f3'},
