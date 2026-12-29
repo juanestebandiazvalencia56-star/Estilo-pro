@@ -1025,19 +1025,132 @@ panel.style.display=(i===0&&calWrap)?'none':'';
 grupos.forEach((g,j)=>g.els.forEach(e=>e.style.display=i===j?'':'none'));
 const z=document.getElementById('zonaTema');
 if(z)z.style.display='none';
-document.getElementById('tituloSeccion').textContent=grupos[i].titulo;
-lista.style.display='none';}
-grupos.forEach((g,i)=>{
+<script>
+// PANEL FINAL: ANCHO + CALENDARIO + MENÚ QUE OCULTA TODO + SALIR
+(function(){
+if(!document.getElementById('fixAncho')){
+const st=document.createElement('style');st.id='fixAncho';
+st.textContent='html,body{overflow-x:hidden!important;max-width:100vw!important}'+
+'*{box-sizing:border-box!important}'+
+'img,canvas,svg{max-width:100%!important;height:auto!important}'+
+'input,select,textarea,button{max-width:100%!important}'+
+'#authBox,#panelNegocio{max-width:100vw!important;overflow-x:hidden!important}';
+document.head.appendChild(st);}
+const EXTRAS=['Ingresos del mes','Foto de mi negocio','Registrar cobro',
+'Últimos cobros','Duración de servicios'];
+window.__selTitulo=window.__selTitulo||'📅 Calendario';
+setInterval(()=>{
+try{
+const panel=document.getElementById('panelNegocio');
+const auth=document.getElementById('authBox');
+const bolitas=document.getElementById('bolitasFix');
+if(bolitas){bolitas.style.display=
+(miNegocio&&auth&&auth.style.display==='block')?'flex':'none';
+bolitas.style.left='12px';bolitas.style.bottom='12px';bolitas.style.zIndex='999';}
+const salir=document.getElementById('btnSalir');
+if(salir&&usuarioActual){salir.style.display='block';
+salir.style.position='fixed';salir.style.top='12px';salir.style.right='12px';
+salir.style.left='auto';salir.style.width='auto';salir.style.zIndex='10002';}
+if(usuarioActual){
+const ini=document.getElementById('pantallaInicio');
+if(ini)ini.remove();
+const form=document.getElementById('authForm');
+if(form&&miNegocio)form.style.display='none';
+}
+const tabs=[...document.querySelectorAll('button')]
+.filter(b=>['Mis sellos','Mi negocio'].includes(b.textContent.trim()));
+if(tabs.length===2&&tabs[0].parentElement===tabs[1].parentElement){
+tabs[0].parentElement.style.cssText+='display:flex;width:100%;max-width:100%';
+tabs.forEach(b=>{b.style.flex='1';b.style.width='auto';});}
+if(!miNegocio||!panel||!auth)return;
+auth.style.paddingBottom='90px';
+const dias=document.getElementById('cal-dias');
+let calWrap=document.getElementById('zonaCalendarioFijo');
+if(dias&&!calWrap&&panel.innerHTML.includes('Mis categorías')){
+const tarjeta=dias.parentElement,modal=tarjeta.parentElement;
+const btnCal=[...document.querySelectorAll('button')]
+.find(b=>b.textContent.includes('📅 Calendario'));
+if(btnCal)btnCal.click();
+calWrap=document.createElement('div');calWrap.id='zonaCalendarioFijo';
+calWrap.appendChild(tarjeta);auth.insertBefore(calWrap,panel);
+modal.style.display='none';
+const cerrar=document.getElementById('cal-cerrar');
+if(cerrar)cerrar.style.display='none';
+if(btnCal)btnCal.style.display='none';
+}
+if(calWrap&&dias){
+calWrap.style.cssText='width:100%;max-width:100%;overflow:hidden;margin:0;position:static';
+const tarjeta=dias.parentElement;
+tarjeta.style.cssText='background:#fff;border-radius:16px;padding:12px;width:100%;max-width:100%;margin:0 0 16px 0;overflow:hidden;position:static';
+dias.style.display='grid';
+dias.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';
+dias.style.width='100%';
+}
+if(!document.getElementById('barraMenu')||
+!document.getElementById('menuMarker')){
+if(!calWrap||!panel.innerHTML.includes('Mis categorías'))return;
+const bv=document.getElementById('barraMenu');if(bv)bv.remove();
+const lv=document.getElementById('listaMenu');if(lv)lv.remove();
+const grupos=[{titulo:'📅 Calendario',els:[calWrap]}];
+const unidades=[];
+function expandir(el){
+const hs=el.querySelectorAll('h3,h4');
+if(hs.length>1&&el.children.length>1)[...el.children].forEach(expandir);
+else unidades.push(el);}
+[...panel.children].forEach(expandir);
+let actual=null;
+unidades.forEach(el=>{
+const h=el.matches('h3,h4')?el:el.querySelector('h3,h4');
+if(h){actual={titulo:h.textContent.trim(),els:[]};grupos.push(actual);}
+if(!actual){actual={titulo:'Inicio',els:[]};grupos.push(actual);}
+actual.els.push(el);});
+EXTRAS.forEach(t=>{
+if(!grupos.some(g=>g.titulo.includes(t)))
+grupos.push({titulo:t,els:[]});});
+window.__grupos=grupos;
+const marker=document.createElement('div');marker.id='menuMarker';
+marker.style.display='none';panel.appendChild(marker);
+const barra=document.createElement('div');barra.id='barraMenu';
+barra.style.cssText='position:sticky;top:0;z-index:999;background:#fff;padding:8px 0;display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee;width:100%';
+barra.innerHTML='<button id="btnMenuNegocio" style="width:auto;font-size:26px;background:none;color:#111;padding:4px 10px;margin:0">☰</button><b id="tituloSeccion"></b>';
+const lista=document.createElement('div');lista.id='listaMenu';
+lista.style.cssText='display:none;position:sticky;top:52px;z-index:999;background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;margin-bottom:12px;width:100%';
+auth.insertBefore(lista,calWrap);auth.insertBefore(barra,lista);
+grupos.forEach(g=>{
 const op=document.createElement('button');op.textContent=g.titulo;
 op.style.cssText='display:block;width:100%;text-align:left;padding:14px 16px;background:#fff;color:#111;border:none;border-bottom:1px solid #f0f0f0;font-size:16px;margin:0;border-radius:0';
-op.onclick=()=>ver(i);lista.appendChild(op);});
+op.onclick=()=>{window.__selTitulo=g.titulo;lista.style.display='none';};
+lista.appendChild(op);});
 document.getElementById('btnMenuNegocio').onclick=()=>{
 lista.style.display=lista.style.display==='none'?'block':'none';};
-ver(0);
+}
+const grupos=window.__grupos;if(!grupos)return;
+function adoptar(el){
+if(el.id==='menuMarker'||el.id==='barraMenu'||el.id==='listaMenu'||
+el.id==='zonaCalendarioFijo'||el===panel)return;
+if(grupos.some(g=>g.els.includes(el)))return;
+const h=el.querySelector('h2,h3,h4');
+const t=h?h.textContent.trim():'';
+const g=grupos.find(g=>t&&(g.titulo===t||t.includes(g.titulo)||
+EXTRAS.some(x=>t.includes(x)&&g.titulo.includes(x))));
+if(g)g.els.push(el);
+else if(EXTRAS.some(x=>el.textContent.includes(x)))el.style.display='none';
+}
+[...panel.children].forEach(adoptar);
+[...auth.children].forEach(adoptar);
+const sel=grupos.findIndex(g=>g.titulo===window.__selTitulo);
+const i=sel<0?0:sel;
+panel.style.display=i===0?'none':'';
+grupos.forEach((g,j)=>g.els.forEach(e=>{
+if(e!==panel)e.style.display=i===j?'':'none';}));
+const z=document.getElementById('zonaTema');
+if(z)z.style.display='none';
+const tit=document.getElementById('tituloSeccion');
+if(tit)tit.textContent=grupos[i].titulo;
 }catch(e){console.log(e);}
 },400);
 })();
- </script>
+</script>
 <script>
 // TEMA DE LA APLICACION
 const TEMAS={
