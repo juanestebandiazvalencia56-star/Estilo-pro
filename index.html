@@ -66,18 +66,6 @@ function irAZona(id){
   if(intentos>25)clearInterval(espera);
  },400);
 }
- document.getElementById('pantallaPerfil')?.remove();
-  const tab=[...document.querySelectorAll('button')].find(e=>e.textContent.trim().endsWith('Mi negocio'));
- if(tab)tab.click();
- setTimeout(()=>{
-  const panel=document.getElementById('panelNegocio');
-  const zona=document.getElementById(id);
-  if(panel&&zona){
-   [...panel.children].forEach(hijo=>{hijo.style.display=hijo===zona?'':'none';});
-  }
-  zona?.scrollIntoView({behavior:'smooth',block:'start'});
- },900);
-}
 function abrirPerfil(){
  if(!window.miNegocio&&typeof miNegocio==='undefined')return;
  const n=miNegocio;
