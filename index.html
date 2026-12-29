@@ -1194,7 +1194,7 @@ if(lista)lista.style.zIndex='10001';
 const detalle=document.getElementById('c-detalle');
 const sel=document.getElementById('c-servicio');
 const monto=document.getElementById('c-monto');
-if(!detalle||!sel||!monto||!miNegocio||detalle.dataset.lista)return;
+if(!detalle||!sel||!monto||!miNegocio||detalle.type==='hidden')return;
 detalle.dataset.lista='1';
 const {data}=await db.from('servicios').select('*')
 .eq('negocio_id',miNegocio.id);
