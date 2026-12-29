@@ -606,11 +606,32 @@ if(!panel||!panel.innerHTML.includes('Mis categorías'))return;
 const z=document.createElement('div');
 z.id='zonaFoto';z.className='card';
 z.innerHTML=`<h4>📷 Foto de mi negocio</h4>
-<p><small>Pega el enlace de una foto. La puedes subir gratis a imgbb.com y copiar el enlace directo.</small></p>
-<input id="f-url" placeholder="https://...jpg">
+<p><small>Escoge una foto desde tu galería y luego toca Guardar foto.</small></p>
+<img id="f-prev" style="width:130px;height:130px;object-fit:cover;border-radius:50%;display:none;margin:10px auto">
+<input type="file" id="f-file" accept="image/*">
+<input id="f-url" type="hidden">
 <button class="btnVerde" onclick="guardarFoto()">Guardar foto</button>`;
 panel.appendChild(z);
-document.getElementById('f-url').value=miNegocio.foto_url||'';
+const fPrev=document.getElementById('f-prev');
+const fUrl=document.getElementById('f-url');
+fUrl.value=miNegocio.foto_url||'';
+if(fUrl.value){fPrev.src=fUrl.value;fPrev.style.display='block';}
+document.getElementById('f-file').onchange=e=>{
+ const archivo=e.target.files[0];
+ if(!archivo)return;
+ const img=new Image();
+ img.onload=()=>{
+  const escala=Math.min(1,800/Math.max(img.width,img.height));
+  const lienzo=document.createElement('canvas');
+  lienzo.width=img.width*escala;
+  lienzo.height=img.height*escala;
+  lienzo.getContext('2d').drawImage(img,0,0,lienzo.width,lienzo.height);
+  fUrl.value=lienzo.toDataURL('image/jpeg',0.8);
+  fPrev.src=fUrl.value;
+  fPrev.style.display='block';
+ };
+ img.src=URL.createObjectURL(archivo);
+};
 },800);
 
 async function guardarFoto(){
