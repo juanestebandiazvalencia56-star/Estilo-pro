@@ -1302,26 +1302,35 @@ if(l&&auth&&auth.style.display==='block')
 l.style.cssText=window.__menuAbierto?'display:block;position:fixed;top:160px;left:12px;right:12px;z-index:10003;background:#fff;border:1px solid #eee;border-radius:12px;overflow:auto;max-height:60vh;box-shadow:0 10px 30px rgba(0,0,0,.15)':'display:none';
 },300);
 </script>
- <script>
-// ARREGLO DEFINITIVO DEL MENÚ
-window.__menuAbierto=false;
-document.addEventListener('click',e=>{
-  const op=e.target.closest('#listaMenu button');
-  if(op){
-    window.__selTitulo=op.textContent.trim();
+<script>
+// ARREGLO DEL MENÚ v2
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    // apaga todos los temporizadores viejos que hacen brincar la pantalla
+    for(let i=1;i<10000;i++){clearInterval(i);}
     window.__menuAbierto=false;
-    const auth=document.getElementById('authBox');
-    if(auth)auth.scrollTop=0;
-  }
-},true);
-setInterval(()=>{
-  const l=document.getElementById('listaMenu');
-  const auth=document.getElementById('authBox');
-  if(!l||!auth)return;
-  if(auth.style.display!=='block'){l.style.display='none';return;}
-  l.style.cssText=window.__menuAbierto
-    ?'display:block!important;position:fixed;top:160px;left:12px;right:12px;z-index:10003;background:#fff;border:1px solid #eee;border-radius:12px;overflow:auto;max-height:60vh;box-shadow:0 10px 30px rgba(0,0,0,.15)'
-    :'display:none!important';
-},100);
- </script>
+    // el botón ☰ abre y cierra, sin que nadie más se meta
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('button');
+      if(!b)return;
+      if(b.textContent.trim()==='☰'){
+        e.stopPropagation();e.preventDefault();
+        window.__menuAbierto=!window.__menuAbierto;
+      }
+      if(b.closest('#listaMenu')){
+        window.__menuAbierto=false;
+      }
+    },true);
+    setInterval(()=>{
+      const l=document.getElementById('listaMenu');
+      const auth=document.getElementById('authBox');
+      if(!l||!auth)return;
+      if(auth.style.display!=='block'){l.style.display='none';return;}
+      l.style.cssText=window.__menuAbierto
+        ?'display:block!important;position:fixed;top:160px;left:12px;right:12px;z-index:10003;background:#fff;border:1px solid #eee;border-radius:12px;overflow:auto;max-height:60vh;box-shadow:0 10px 30px rgba(0,0,0,.15)'
+        :'display:none!important';
+    },100);
+  },500);
+});
+</script>
 </body></html>
