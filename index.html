@@ -1106,7 +1106,7 @@ z.innerHTML=`<h4>🎨 Tema de la aplicación</h4>
 <button onclick="guardarTema()">Guardar tema</button>
 <button class="btnNegro" onclick="quitarTema()">Tema original</button>`;
 panel.appendChild(z);}
-if(!document.getElementById('menuMarker')){
+if(!document.getElementById('menuMarker')&&!document.getElementById('barraMenu')){
 if(!cal||!panel.innerHTML.includes('Mis categorías'))return;
 document.getElementById('barraMenu')?.remove();
 document.getElementById('listaMenu')?.remove();
