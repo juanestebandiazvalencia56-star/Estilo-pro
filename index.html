@@ -884,10 +884,20 @@ $('cal-detalle').innerHTML=
 }
 window.verDiaCal=function(fecha){
 const lista=(window._citasCal||{})[fecha]||[];
-$('cal-detalle').innerHTML=`<h4>${fecha}</h4>`+(lista.length?
+let p=document.getElementById('pantallaDia');
+if(p)p.remove();
+p=document.createElement('div');
+p.id='pantallaDia';
+p.style.cssText='position:fixed;inset:0;background:#fff;z-index:10000;overflow:auto;padding:16px';
+p.innerHTML=`<button onclick="document.getElementById('pantallaDia').remove()"
+style="width:auto;padding:9px 16px;background:#111;color:#fff">← Volver al mes</button>
+<h3>📅 ${fecha}</h3>`+(lista.length?
 lista.sort((a,b)=>String(a.hora).localeCompare(String(b.hora)))
-.map(c=>`<p>${String(c.hora||'').slice(0,5)} - ${c.cliente_nombre||''} ${c.cliente_telefono||''} (${c.estado})</p>`).join('')
+.map(c=>`<div style="border:1.5px solid #ddd;border-radius:12px;padding:12px;margin:8px 0">
+<b>${String(c.hora||'').slice(0,5)}</b> - ${c.cliente_nombre||''}<br>
+<small>${c.cliente_telefono||''} (${c.estado})</small></div>`).join('')
 :'<p>Día libre, sin citas.</p>');
+document.body.appendChild(p);
 };
 })();
 </script>
