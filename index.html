@@ -1281,14 +1281,25 @@ const b=e.target.closest('nav button');if(!b)return;
 if(b.textContent.trim()==='Mi negocio'&&!tarjetaAbierta)abrirTarjeta();
 },true);
  </script>
- <script>
-// MENÚ ☰ FIJO
+<script>
+// ARREGLO MENÚ Y TEMA
+window.__menuAbierto=false;
 document.addEventListener('click',e=>{
-if(!e.target.closest('#btnMenuNegocio'))return;
-e.stopPropagation();
-const l=document.getElementById('listaMenu');if(!l)return;
-const abrir=l.style.display==='none'||!l.style.display;
-l.style.cssText=abrir?'display:block;position:fixed;top:115px;left:12px;right:12px;z-index:10003;background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15)':'display:none';
+if(e.target.closest('#btnMenuNegocio')){e.stopPropagation();window.__menuAbierto=!window.__menuAbierto;}
+else if(e.target.closest('#listaMenu button'))window.__menuAbierto=false;
 },true);
- </script>
+const __temaOrig=aplicarTema;
+aplicarTema=function(){
+const auth=document.getElementById('authBox');
+const enNegocio=auth&&auth.style.display==='block';
+if(!enNegocio&&!(typeof negocioActual!=='undefined'&&negocioActual)){
+document.getElementById('temaManual')?.remove();window.__temaAplicado='';return;}
+__temaOrig();};
+setInterval(()=>{
+const auth=document.getElementById('authBox');
+const l=document.getElementById('listaMenu');
+if(l&&auth&&auth.style.display==='block')
+l.style.cssText=window.__menuAbierto?'display:block;position:fixed;top:160px;left:12px;right:12px;z-index:10003;background:#fff;border:1px solid #eee;border-radius:12px;overflow:auto;max-height:60vh;box-shadow:0 10px 30px rgba(0,0,0,.15)':'display:none';
+},300);
+</script>
 </body></html>
