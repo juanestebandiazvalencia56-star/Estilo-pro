@@ -1055,8 +1055,9 @@ window.guardarTema=()=>guardarColores(colorTema1.value,colorTema2.value);
 window.presetTema=(c1,c2)=>guardarColores(c1,c2);
 window.quitarTema=()=>guardarColores(null,null);
 function aplicarTema(){
-const tipoT=((miNegocio&&miNegocio.tipo)||(negocioActual&&negocioActual.tipo)||'').toLowerCase();
-document.body.classList.toggle('barberia',tipoT.includes('barber'));
+if(miNegocio&&miNegocio.tipo)window.__tipoNegocio=miNegocio.tipo;
+const tipoT=(window.__tipoNegocio||'').toLowerCase();
+if(tipoT)document.body.classList.toggle('barberia',tipoT.includes('barber'));
 const authT=document.getElementById('authBox');
 const enNegocio=authT&&authT.style.display==='block';
 const det=document.getElementById('detalle');
@@ -1071,7 +1072,7 @@ if(!c1){if(e)e.remove();return;}
 if(!e){e=document.createElement('style');e.id='temaManual';document.head.appendChild(e);}
 const deg=`linear-gradient(135deg,${c1},${c2})`;
 e.textContent=`body,#authBox{background:${mezclar(c1,.93)}!important}h1,h2,h3,h4,#barraTop{color:${c1}!important}button{background:${deg}!important;color:#fff!important}.btnGoogle{background:#fff!important;color:#111!important}.btnVerde{background:#16a34a!important}.btnRojo{background:#dc2626!important}.btnAzul{background:#2563eb!important}.btnMorado{background:#7c3aed!important}.btnAmarillo{background:#f59e0b!important}.btnNegro{background:#111!important}nav button{background:${mezclar(c1,.85)}!important;color:${c1}!important}nav button.activo{background:${deg}!important;color:#fff!important}.relleno{background:${deg}!important}`;}
- </script>
+</script>
  <script>
 // MI NEGOCIO: TARJETA / MENÚ
 function abrirPerfil(){
