@@ -137,7 +137,7 @@ function abrirAuth(){$('authBox').style.display='block';aplicarTema();if(usuario
 function cerrarAuth(){$('authBox').style.display='none';aplicarTema();}
 async function cerrarSesion(){await db.auth.signOut();location.reload();}
 async function entrarConGoogle(){const{error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
-if(error)alert('Google todavía no está activado: '+error.message);
+if(error)alert('Google todavía no está activado: '+error.message);}
 async function cargarNegocios(){
 const{data,error}=await db.from('negocios').select('*').eq('activo',true);
 if(error){$('negocios').innerHTML='Error: '+error.message;return;}
