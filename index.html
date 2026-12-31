@@ -1055,8 +1055,14 @@ window.guardarTema=()=>guardarColores(colorTema1.value,colorTema2.value);
 window.presetTema=(c1,c2)=>guardarColores(c1,c2);
 window.quitarTema=()=>guardarColores(null,null);
 function aplicarTema(){
-const neg=negocioActual||miNegocio,c1=neg&&neg.tema_color1,c2=(neg&&neg.tema_color2)||c1;
-const clave=(c1||'')+'|'+(c2||'');
+const authT=document.getElementById('authBox');
+const enNegocio=authT&&authT.style.display==='block';
+const det=document.getElementById('detalle');
+const enDetalle=det&&det.innerHTML.trim()&&!document.getElementById('vista-negocios').classList.contains('oculto');
+if(!enNegocio&&!enDetalle&&!document.getElementById('pantallaPerfil')){
+document.getElementById('temaManual')?.remove();window.__temaAplicado='';return;}
+const neg=enNegocio?miNegocio:negocioActual,c1=neg&&neg.tema_color1,c2=(neg&&neg.tema_color2)||c1;
+ const clave=(c1||'')+'|'+(c2||'');
 if(window.__temaAplicado===clave)return;window.__temaAplicado=clave;
 let e=document.getElementById('temaManual');
 if(!c1){if(e)e.remove();return;}
