@@ -1264,9 +1264,9 @@ op.onclick=()=>{window.__selTitulo=t;window.__menuAbierto=false;lista.style.disp
 lista.appendChild(op);});}
 document.getElementById('tituloOrganizado').textContent=window.__selTitulo;
 const esCal=window.__selTitulo==='📅 Calendario';
-if(cal)cal.style.display=esCal?'':'none';
-panel.style.display=esCal?'none':'';
-secciones.forEach((els,t)=>els.forEach(e=>e.style.display=(!esCal&&t===window.__selTitulo)?'':'none'));
+if(cal)cal.style.display=(esCal&&!window.__menuAbierto)?'':'none';
+panel.style.display=(esCal||window.__menuAbierto)?'none':'';
+secciones.forEach((els,t)=>els.forEach(e=>e.style.display=(!esCal&&!window.__menuAbierto&&t===window.__selTitulo)?'':'none'));
 }catch(e){console.log(e);}
 },400);
  </script>
