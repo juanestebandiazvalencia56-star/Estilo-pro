@@ -137,13 +137,7 @@ function abrirAuth(){$('authBox').style.display='block';aplicarTema();if(usuario
 function cerrarAuth(){$('authBox').style.display='none';aplicarTema();}
 async function cerrarSesion(){await db.auth.signOut();location.reload();}
 async function entrarConGoogle(){const{error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
-if(error)alert('Google todavía no está activado: '+error.message);}
-function aplicarTema(){let tipo='';
-if($('authBox').style.display!=='none'&&$('authForm').style.display!=='none')tipo=$('r-tipo').value;
-else if(miNegocio&&$('authBox').style.display!=='none')tipo=miNegocio.tipo||'';
-else if(negocioActual)tipo=negocioActual.tipo||'';
-document.body.classList.toggle('barberia',tipo.toLowerCase().includes('barber'));}
-setInterval(aplicarTema,500);
+if(error)alert('Google todavía no está activado: '+error.message);
 async function cargarNegocios(){
 const{data,error}=await db.from('negocios').select('*').eq('activo',true);
 if(error){$('negocios').innerHTML='Error: '+error.message;return;}
