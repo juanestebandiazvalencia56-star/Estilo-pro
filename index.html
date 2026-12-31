@@ -1230,7 +1230,7 @@ const secciones=new Map();
 const meter=(t,el)=>{if(!secciones.has(t))secciones.set(t,[]);secciones.get(t).push(el);};
 let actual='Inicio';
 [...panel.children].forEach(el=>{
-if(el.id==='zonaCompartir'){meter('📲 Compartir mi negocio',el);return;}
+if(el.id==='zonaDuraciones'){meter('Mis servicios',el);return;}
 if(el.matches('h3,h4')){actual=el.textContent.trim();meter(actual,el);return;}
 const h=el.querySelector&&el.querySelector('h3,h4');
 if(h){meter(h.textContent.trim(),el);return;}
