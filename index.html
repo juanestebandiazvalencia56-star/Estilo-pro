@@ -1065,106 +1065,6 @@ const deg=`linear-gradient(135deg,${c1},${c2})`;
 e.textContent=`body,#authBox{background:${mezclar(c1,.93)}!important}h1,h2,h3,h4,#barraTop{color:${c1}!important}button{background:${deg}!important;color:#fff!important}.btnGoogle{background:#fff!important;color:#111!important}.btnVerde{background:#16a34a!important}.btnRojo{background:#dc2626!important}.btnAzul{background:#2563eb!important}.btnMorado{background:#7c3aed!important}.btnAmarillo{background:#f59e0b!important}.btnNegro{background:#111!important}nav button{background:${mezclar(c1,.85)}!important;color:${c1}!important}nav button.activo{background:${deg}!important;color:#fff!important}.relleno{background:${deg}!important}`;}
 </script>
  <script>
-// PANEL + MENÚ (parte 2)
-setInterval(()=>{
-try{
-aplicarTema();
-const panel=document.getElementById('panelNegocio'),auth=document.getElementById('authBox');
-if(window.__vista==='sellos'&&auth)auth.style.display='none';
-const bol=document.getElementById('bolitasFix');
-if(bol){bol.style.display=(miNegocio&&auth&&auth.style.display==='block')?'flex':'none';
-bol.style.left='12px';bol.style.bottom='12px';bol.style.zIndex='999';}
-const salir=document.getElementById('btnSalir');
-if(salir&&usuarioActual)salir.style.cssText='display:block;position:fixed;top:12px;right:12px;width:auto;z-index:10002';
-if(usuarioActual){document.getElementById('pantallaInicio')?.remove();
-const f=document.getElementById('authForm');if(f&&miNegocio)f.style.display='none';}
-if(!miNegocio||!panel||!auth)return;
-auth.style.paddingBottom='90px';
-const dias=document.getElementById('cal-dias');
-let cal=document.getElementById('zonaCalendarioFijo');
-if(dias&&!cal&&panel.innerHTML.includes('Mis categorías')){
-const tarjeta=dias.parentElement,modal=tarjeta.parentElement;
-const bc=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('📅 Calendario'));
-if(bc)bc.click();
-cal=document.createElement('div');cal.id='zonaCalendarioFijo';
-cal.appendChild(tarjeta);auth.insertBefore(cal,panel);
-modal.style.display='none';
-const ce=document.getElementById('cal-cerrar');if(ce)ce.style.display='none';
-if(bc)bc.style.display='none';}
-if(cal&&dias){const anio=document.getElementById('cal-anio-completo');
-dias.parentElement.style.cssText='background:#fff;border-radius:16px;padding:12px;width:100%;margin:0 0 16px;overflow:hidden';
-dias.style.display=(anio&&anio.style.display==='block')?'none':'grid';
-dias.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';}
-if(!document.getElementById('zonaTema')&&panel.innerHTML.includes('Mis categorías')){
-const z=document.createElement('div');z.id='zonaTema';z.className='card';
-z.innerHTML=`<h4>🎨 Tema de la aplicación</h4>
-<p>Color principal:</p>
-<input type="color" id="colorTema1" value="${miNegocio.tema_color1||'#ec4899'}" style="height:80px;padding:4px">
-<p>Color secundario:</p>
-<input type="color" id="colorTema2" value="${miNegocio.tema_color2||'#a855f7'}" style="height:80px;padding:4px">
-<button onclick="guardarTema()">Guardar tema</button>
-<button class="btnNegro" onclick="quitarTema()">Tema original</button>`;
-panel.appendChild(z);}
-if(!document.getElementById('menuMarker')&&!document.getElementById('barraMenu')){
-if(!cal||!panel.innerHTML.includes('Mis categorías'))return;
-document.getElementById('barraMenu')?.remove();
-document.getElementById('listaMenu')?.remove();
-const grupos=[{titulo:'📅 Calendario',els:[cal]}],unidades=[];
-const expandir=el=>{const hs=el.querySelectorAll('h3,h4');
-if(hs.length>1&&el.children.length>1)[...el.children].forEach(expandir);
-else unidades.push(el);};
-[...panel.children].forEach(expandir);
-let actual=null;
-unidades.forEach(el=>{
-const esp={zonaPromos:'🎁 Promociones',zonaCompartir:'📲 Compartir mi negocio'}[el.id];
-if(esp){let g=grupos.find(x=>x.titulo===esp);
-if(!g){g={titulo:esp,els:[]};grupos.push(g);}
-g.els.push(el);actual=null;return;}
-const h=el.matches('h3,h4')?el:el.querySelector('h3,h4');
-if(h){actual={titulo:h.textContent.trim(),els:[]};grupos.push(actual);}
-if(!actual){actual={titulo:'Inicio',els:[]};grupos.push(actual);}
-actual.els.push(el);});
-EXTRAS.forEach(t=>{if(!grupos.some(g=>g.titulo.includes(t)))
-grupos.push({titulo:t,els:[]});});
-window.__grupos=grupos;
-const marker=document.createElement('div');marker.id='menuMarker';
-marker.style.display='none';panel.appendChild(marker);
-const barra=document.createElement('div');barra.id='barraMenu';
-barra.style.cssText='position:sticky;top:0;z-index:999;background:#fff;padding:8px 0;display:flex;gap:10px;align-items:center;border-bottom:1px solid #eee';
-barra.innerHTML='<button id="btnMenuNegocio" style="width:auto;font-size:26px;background:none;color:#111;padding:4px 10px;margin:0">☰</button><b id="tituloSeccion"></b>';
-const lista=document.createElement('div');lista.id='listaMenu';
-lista.style.cssText='display:none;position:sticky;top:52px;z-index:999;background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;margin-bottom:12px';
-auth.insertBefore(lista,cal);auth.insertBefore(barra,lista);
-grupos.forEach(g=>{const op=document.createElement('button');
-op.textContent=g.titulo;
-op.style.cssText='display:block;width:100%;text-align:left;padding:14px 16px;background:#fff;color:#111;border:none;border-bottom:1px solid #f0f0f0;font-size:16px;margin:0;border-radius:0';
-op.onclick=()=>{window.__selTitulo=g.titulo;lista.style.display='none';};
-lista.appendChild(op);});
-document.getElementById('btnMenuNegocio').onclick=()=>
-lista.style.display=lista.style.display==='none'?'block':'none';}
-const grupos=window.__grupos;if(!grupos)return;
-const adoptar=el=>{
-const esp={zonaPromos:'Promociones',zonaCompartir:'Compartir',zonaDuraciones:'Mis servicios'}[el.id]||(el.textContent.includes('Duración de servicios')?'Mis servicios':null);
-if(esp){const g=grupos.find(x=>x.titulo.includes(esp));
-if(g&&!g.els.includes(el))g.els.push(el);return;}
-if(['menuMarker','barraMenu','listaMenu','zonaCalendarioFijo'].includes(el.id)||el===panel)return;
-if(grupos.some(g=>g.els.includes(el)))return;
-const h=el.querySelector('h2,h3,h4'),t=h?h.textContent.trim():'';
-const g=grupos.find(g=>t&&(g.titulo===t||t.includes(g.titulo)||
-EXTRAS.some(x=>t.includes(x)&&g.titulo.includes(x))));
-if(g)g.els.push(el);
-else if(EXTRAS.some(x=>el.textContent.includes(x)))el.style.display='none';};
-[...panel.children].forEach(adoptar);
-[...auth.children].forEach(adoptar);
-let i=grupos.findIndex(g=>g.titulo===window.__selTitulo);if(i<0)i=0;
-panel.style.display=i===0?'none':'';
-grupos.forEach((g,j)=>g.els.forEach(e=>{if(e!==panel)e.style.display=i===j?'':'none';}));
-const tit=document.getElementById('tituloSeccion');
-if(tit)tit.textContent=grupos[i].titulo;
-}catch(e){console.log(e);}
-},400);
- </script>
- <script>
 // MI NEGOCIO: TARJETA / MENÚ
 function abrirPerfil(){
 if(!miNegocio)return;
@@ -1280,25 +1180,94 @@ const b=e.target.closest('nav button');if(!b)return;
 if(b.textContent.trim()==='Mi negocio'&&!tarjetaAbierta)abrirTarjeta();
 },true);
  </script>
-<script>
-// ARREGLO MENÚ Y TEMA (único)
+ <script>
+// PANEL + MENÚ ORGANIZADO
+window.__selTitulo=window.__selTitulo||'📅 Calendario';
 window.__menuAbierto=false;
-function pintarMenu(){
-const l=document.getElementById('listaMenu');
-if(!l)return;
-l.style.cssText=window.__menuAbierto?'display:block;position:fixed;top:160px;left:12px;right:12px;z-index:10003;background:#fff;border:1px solid #eee;border-radius:12px;overflow:auto;max-height:60vh;box-shadow:0 10px 30px rgba(0,0,0,.15)':'display:none';
-}
-document.addEventListener('click',e=>{
-if(e.target.closest('#btnMenuNegocio')){e.stopPropagation();e.preventDefault();window.__menuAbierto=!window.__menuAbierto;pintarMenu();}
-else if(e.target.closest('#listaMenu button')){window.__menuAbierto=false;pintarMenu();}
-},true);
-const __temaOrig=aplicarTema;
-aplicarTema=function(){
-const auth=document.getElementById('authBox');
-const enNegocio=auth&&auth.style.display==='block';
-if(!enNegocio&&!(typeof negocioActual!=='undefined'&&negocioActual)){
-document.getElementById('temaManual')?.remove();window.__temaAplicado='';return;}
-__temaOrig();};
-</script>
-</body></html>
+setInterval(()=>{
+try{
+aplicarTema();
+const panel=document.getElementById('panelNegocio'),auth=document.getElementById('authBox');
+if(window.__vista==='sellos'&&auth)auth.style.display='none';
+const bol=document.getElementById('bolitasFix');
+if(bol){bol.style.display=(miNegocio&&auth&&auth.style.display==='block')?'flex':'none';
+bol.style.left='12px';bol.style.bottom='12px';bol.style.zIndex='999';}
+const salir=document.getElementById('btnSalir');
+if(salir&&usuarioActual)salir.style.cssText='display:block;position:fixed;top:12px;right:12px;width:auto;z-index:10002';
+if(usuarioActual){document.getElementById('pantallaInicio')?.remove();
+const f=document.getElementById('authForm');if(f&&miNegocio)f.style.display='none';}
+if(!miNegocio||!panel||!auth)return;
+auth.style.paddingBottom='90px';
+const dias=document.getElementById('cal-dias');
+let cal=document.getElementById('zonaCalendarioFijo');
+if(dias&&!cal&&panel.innerHTML.includes('Mis categorías')){
+const tarjeta=dias.parentElement,modal=tarjeta.parentElement;
+const bc=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('📅 Calendario'));
+if(bc)bc.click();
+cal=document.createElement('div');cal.id='zonaCalendarioFijo';
+cal.appendChild(tarjeta);auth.insertBefore(cal,panel);
+modal.style.display='none';
+const ce=document.getElementById('cal-cerrar');if(ce)ce.style.display='none';
+if(bc)bc.style.display='none';}
+if(cal&&dias){const anio=document.getElementById('cal-anio-completo');
+dias.parentElement.style.cssText='background:#fff;border-radius:16px;padding:12px;width:100%;margin:0 0 16px;overflow:hidden';
+dias.style.display=(anio&&anio.style.display==='block')?'none':'grid';
+dias.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';}
+if(!document.getElementById('zonaTema')&&panel.innerHTML.includes('Mis categorías')){
+const z=document.createElement('div');z.id='zonaTema';z.className='card';
+z.innerHTML=`<h4>🎨 Tema de la aplicación</h4><p>Color principal:</p>
+<input type="color" id="colorTema1" value="${miNegocio.tema_color1||'#ec4899'}" style="height:80px;padding:4px">
+<p>Color secundario:</p>
+<input type="color" id="colorTema2" value="${miNegocio.tema_color2||'#a855f7'}" style="height:80px;padding:4px">
+<button onclick="guardarTema()">Guardar tema</button>
+<button class="btnNegro" onclick="quitarTema()">Tema original</button>`;
+panel.appendChild(z);}
+if(!panel.innerHTML.includes('Mis categorías'))return;
+document.getElementById('barraMenu')?.remove();
+document.getElementById('listaMenu')?.remove();
+document.getElementById('menuMarker')?.remove();
+const secciones=new Map();
+const meter=(t,el)=>{if(!secciones.has(t))secciones.set(t,[]);secciones.get(t).push(el);};
+let actual='Inicio';
+[...panel.children].forEach(el=>{
+if(el.id==='zonaCompartir'){meter('📲 Compartir mi negocio',el);return;}
+if(el.matches('h3,h4')){actual=el.textContent.trim();meter(actual,el);return;}
+const h=el.querySelector&&el.querySelector('h3,h4');
+if(h){meter(h.textContent.trim(),el);return;}
+meter(actual,el);});
+[...auth.children].forEach(el=>{
+if(el===panel||el===cal||el.matches('h2'))return;
+if(['authForm','btnCerrarAuth','barraOrganizada','listaOrganizada'].includes(el.id))return;
+const h=el.querySelector&&el.querySelector('h3,h4');
+if(h)meter(h.textContent.trim(),el);});
+const titulos=['📅 Calendario',...secciones.keys()];
+if(!titulos.includes(window.__selTitulo))window.__selTitulo='📅 Calendario';
+let barra=document.getElementById('barraOrganizada');
+let lista=document.getElementById('listaOrganizada');
+if(!barra){
+barra=document.createElement('div');barra.id='barraOrganizada';
+barra.style.cssText='position:sticky;top:0;z-index:10001;background:#fff;padding:8px 0;display:flex;gap:10px;align-items:center;border-bottom:1px solid #eee';
+barra.innerHTML='<button id="btnMenuOrganizado" style="width:auto;font-size:26px;background:none;color:#111;padding:4px 10px;margin:0">☰</button><b id="tituloOrganizado"></b>';
+lista=document.createElement('div');lista.id='listaOrganizada';
+lista.style.cssText='display:none;position:sticky;top:52px;z-index:10001;background:#fff;border:1px solid #eee;border-radius:12px;overflow:auto;max-height:60vh;margin-bottom:12px';
+auth.insertBefore(barra,cal||panel);auth.insertBefore(lista,cal||panel);
+document.getElementById('btnMenuOrganizado').onclick=()=>{
+window.__menuAbierto=!window.__menuAbierto;
+lista.style.display=window.__menuAbierto?'block':'none';};}
+const firma=titulos.join('|');
+if(lista.dataset.firma!==firma){
+lista.dataset.firma=firma;lista.innerHTML='';
+titulos.forEach(t=>{const op=document.createElement('button');
+op.textContent=t;
+op.style.cssText='display:block;width:100%;text-align:left;padding:14px 16px;background:#fff;color:#111;border:none;border-bottom:1px solid #f0f0f0;font-size:16px;margin:0;border-radius:0';
+op.onclick=()=>{window.__selTitulo=t;window.__menuAbierto=false;lista.style.display='none';};
+lista.appendChild(op);});}
+document.getElementById('tituloOrganizado').textContent=window.__selTitulo;
+const esCal=window.__selTitulo==='📅 Calendario';
+if(cal)cal.style.display=esCal?'':'none';
+panel.style.display=esCal?'none':'';
+secciones.forEach((els,t)=>els.forEach(e=>e.style.display=(!esCal&&t===window.__selTitulo)?'':'none'));
+}catch(e){console.log(e);}
+},400);
+ </script>
 </body></html>
