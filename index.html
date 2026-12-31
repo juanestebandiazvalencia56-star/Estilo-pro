@@ -1071,36 +1071,6 @@ const deg=`linear-gradient(135deg,${c1},${c2})`;
 e.textContent=`body,#authBox{background:${mezclar(c1,.93)}!important}h1,h2,h3,h4,#barraTop{color:${c1}!important}button{background:${deg}!important;color:#fff!important}.btnGoogle{background:#fff!important;color:#111!important}.btnVerde{background:#16a34a!important}.btnRojo{background:#dc2626!important}.btnAzul{background:#2563eb!important}.btnMorado{background:#7c3aed!important}.btnAmarillo{background:#f59e0b!important}.btnNegro{background:#111!important}nav button{background:${mezclar(c1,.85)}!important;color:${c1}!important}nav button.activo{background:${deg}!important;color:#fff!important}.relleno{background:${deg}!important}`;}
 </script>
  <script>
-// MI NEGOCIO: TARJETA / MENÚ
-function abrirPerfil(){
-if(!miNegocio)return;
-document.getElementById('pantallaPerfil')?.remove();
-const n=miNegocio,d=document.createElement('div');
-d.id='pantallaPerfil';
-d.style.cssText='position:fixed;inset:0;background:#fff7fa;z-index:9997;overflow:auto;padding:130px 18px 30px;text-align:center';
-d.innerHTML=`<button onclick="document.getElementById('pantallaPerfil').remove()"
-style="position:absolute;top:70px;left:14px;width:auto;padding:9px 16px">← Volver</button>
-<div class="card" style="max-width:420px;margin:auto">
-${n.foto_url?`<img src="${n.foto_url}" style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid #f9a8d4">`:'<div style="font-size:90px">🏪</div>'}
-<h2>${n.nombre||'Mi negocio'}</h2>
-<p>${n.tipo||''}</p>
-<p>📲 ${n.whatsapp||''}</p>
-<p>📍 ${n.direccion||''}</p>
-<p>🎁 ${n.premio_descripcion||''} con ${n.sellos_para_premio||5} sellos</p>
-</div>`;
-document.body.appendChild(d);}
-document.addEventListener('click',e=>{
-const b=e.target.closest('nav button');if(!b)return;
-const t=b.textContent.trim();
-if(t!=='Mi negocio'){document.getElementById('pantallaPerfil')?.remove();return;}
-if(!miNegocio)return;
-e.preventDefault();e.stopPropagation();
-if(document.getElementById('pantallaPerfil')){
-document.getElementById('pantallaPerfil').remove();
-window.__selTitulo='📅 Calendario';abrirAuth();
-}else abrirPerfil();
-},true);
- </script>
  <script>
 // COBRO: ESCOGER VARIOS SERVICIOS
 setInterval(async()=>{
