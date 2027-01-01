@@ -1142,7 +1142,6 @@ setInterval(()=>{
 try{
 aplicarTema();
 const panel=document.getElementById('panelNegocio'),auth=document.getElementById('authBox');
-if(window.__vista==='sellos'&&auth)auth.style.display='none';
 const bol=document.getElementById('bolitasFix');
 if(bol){bol.style.display=(miNegocio&&auth&&auth.style.display==='block')?'flex':'none';
 bol.style.left='12px';bol.style.bottom='12px';bol.style.zIndex='999';}
