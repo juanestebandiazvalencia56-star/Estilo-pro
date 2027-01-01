@@ -1241,4 +1241,67 @@ secciones.forEach((els,t)=>els.forEach(e=>e.style.display=(!esCal&&!window.__men
 }catch(e){console.log(e);}
 },400);
  </script>
+ <script>
+// HORARIOS DEL NEGOCIO + CANCELAR CITA EL CLIENTE
+setInterval(()=>{
+const panel=document.getElementById('panelNegocio');
+if(miNegocio&&panel&&panel.innerHTML.includes('Mis categorías')&&!document.getElementById('zonaHorarios')){
+const z=document.createElement('div');z.id='zonaHorarios';z.className='card';
+z.innerHTML=`<h4>🕐 Horarios de mi negocio</h4>
+<label>Hora de apertura</label>
+<input type="time" id="h-apertura" value="${String(miNegocio.hora_apertura||'07:00').slice(0,5)}">
+<label>Hora de cierre</label>
+<input type="time" id="h-cierre" value="${String(miNegocio.hora_cierre||'21:00').slice(0,5)}">
+<button onclick="guardarHorarios()">Guardar horarios</button>
+<p><small>Los clientes solo podrán reservar dentro de este horario.</small></p>`;
+panel.appendChild(z);}
+const sel=document.getElementById('hora');
+if(sel&&negocioActual){
+const ap=parseInt(String(negocioActual.hora_apertura||'07:00').slice(0,2));
+const ci=parseInt(String(negocioActual.hora_cierre||'21:00').slice(0,2));
+const firma=negocioActual.id+'|'+ap+'|'+ci;
+if(sel.dataset.firmaHorario!==firma){
+sel.dataset.firmaHorario=firma;
+const antes=sel.value;sel.innerHTML='';
+for(let h=ap;h<ci;h++){const x=String(h).padStart(2,'0')+':00';
+sel.innerHTML+='<option value="'+x+'">'+x+'</option>';}
+if([...sel.options].some(o=>o.value===antes))sel.value=antes;}}
+const det=document.getElementById('detalle');
+if(det&&negocioActual&&document.getElementById('hora')&&!document.getElementById('zonaCancelarCliente')){
+const z=document.createElement('div');z.id='zonaCancelarCliente';z.className='card';
+z.innerHTML=`<h3>❌ ¿Ya tienes una cita?</h3>
+<p>Escribe tu celular y cancélala tú mismo.</p>
+<input id="cc-telefono" type="tel" maxlength="10" placeholder="Tu celular de 10 dígitos">
+<button class="btnRojo" onclick="buscarMisCitas()">Buscar mi cita</button>
+<div id="cc-lista"></div>`;
+det.appendChild(z);}
+},600);
+window.guardarHorarios=async()=>{
+const ap=document.getElementById('h-apertura').value;
+const ci=document.getElementById('h-cierre').value;
+if(!ap||!ci)return alert('Pon las dos horas');
+if(ci<=ap)return alert('La hora de cierre debe ser después de la apertura');
+const{error}=await db.from('negocios').update({hora_apertura:ap,hora_cierre:ci}).eq('id',miNegocio.id);
+if(error)return alert('Error: '+error.message);
+miNegocio.hora_apertura=ap;miNegocio.hora_cierre=ci;
+alert('Horarios guardados ✅');};
+window.buscarMisCitas=async()=>{
+const tel=document.getElementById('cc-telefono').value.replace(/\D/g,'');
+if(tel.length!==10)return alert('Escribe tu celular de 10 dígitos');
+const hoy=new Date().toISOString().slice(0,10);
+const{data,error}=await db.from('citas').select('*')
+.eq('negocio_id',negocioActual.id).eq('cliente_telefono',tel)
+.eq('estado','pendiente').gte('fecha',hoy).order('fecha').order('hora');
+const caja=document.getElementById('cc-lista');
+if(error){caja.innerHTML='<p>Error: '+error.message+'</p>';return;}
+caja.innerHTML=(data||[]).map(c=>`<p>📅 ${c.fecha} a las ${String(c.hora||'').slice(0,5)}
+<button class="btnMini btnRojo" onclick="cancelarMiCita('${c.id}')">Cancelar esta cita</button></p>`).join('')
+||'<p>No tienes citas pendientes con ese número.</p>';};
+window.cancelarMiCita=async(id)=>{
+if(!confirm('¿Seguro que cancelas tu cita?'))return;
+const{error}=await db.from('citas').update({estado:'cancelada'}).eq('id',id);
+if(error)return alert('No se pudo cancelar: '+error.message);
+alert('Cita cancelada ✅');
+document.getElementById('cc-lista').innerHTML='<p>Tu cita quedó cancelada.</p>';};
+ </script>
 </body></html>
