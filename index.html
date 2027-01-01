@@ -867,7 +867,7 @@ if(bloqueados.has(fecha)){fondo='#ef4444';texto=d+' 🚫';}
 else if(n>=cupoDia)fondo='#22c55e';
 else if(n>0)fondo='#facc15';
 html+=`<button onclick="verDiaCal('${fecha}')"
-style="background:${fondo};color:#111;border:1.5px solid #ddd;
+style="background:${fondo} !important;color:#111 !important;border:1.5px solid #ddd;
 border-radius:12px;padding:10px 2px;margin:0;font-size:14px">
 ${texto}${n?'<br><small>'+n+' cita'+(n>1?'s':'')+'</small>':''}</button>`;
 }
