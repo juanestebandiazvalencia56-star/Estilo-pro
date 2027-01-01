@@ -1005,9 +1005,28 @@ const btn=[...document.querySelectorAll('button')]
 if(!btn||document.getElementById('duracion-servicio'))return;
 const caja=document.createElement('div');
 caja.innerHTML=`<label>¿Cuánto dura este servicio?</label>
-<input id="duracion-servicio" type="time" value="01:00" step="300">
-<small>Toca el reloj y escoge cuánto dura. Ejemplo: 00:45 = 45 minutos, 01:30 = hora y media, 02:15 = 2 horas y 15 minutos.</small>`;
+<div style="display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid #ddd;border-radius:14px;padding:8px">
+<div id="dur-horas" style="height:120px;overflow-y:auto;scroll-snap-type:y mandatory;text-align:center;width:70px;scrollbar-width:none"></div>
+<b style="font-size:26px">:</b>
+<div id="dur-minutos" style="height:120px;overflow-y:auto;scroll-snap-type:y mandatory;text-align:center;width:70px;scrollbar-width:none"></div>
+</div>
+<p style="text-align:center;margin:6px 0"><small>horas &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; minutos</small></p>
+<input type="hidden" id="duracion-servicio" value="60">`;
 btn.before(caja);
+const llenar=(id,max)=>{
+const col=document.getElementById(id);
+col.innerHTML='<div style="height:40px"></div>'+
+Array.from({length:max+1},(_,n)=>`<div style="height:40px;line-height:40px;font-size:24px;scroll-snap-align:center">${String(n).padStart(2,'0')}</div>`).join('')+
+'<div style="height:40px"></div>';};
+llenar('dur-horas',5);
+llenar('dur-minutos',59);
+const leer=()=>{
+const h=Math.round(document.getElementById('dur-horas').scrollTop/40);
+const m=Math.round(document.getElementById('dur-minutos').scrollTop/40);
+document.getElementById('duracion-servicio').value=(h*60+m)||60;};
+document.getElementById('dur-horas').onscroll=leer;
+document.getElementById('dur-minutos').onscroll=leer;
+document.getElementById('dur-horas').scrollTop=40;
 },800);
 const fromOriginal=db.from.bind(db);
 db.from=function(tabla){
@@ -1016,8 +1035,7 @@ if(tabla==='servicios'){
 const insertOriginal=consulta.insert.bind(consulta);
 consulta.insert=function(datos){
 const sel=document.getElementById('duracion-servicio');
-const p=(sel&&sel.value?sel.value:'01:00').split(':');
-const minutos=(Number(p[0])*60+Number(p[1]||0))||60;
+const minutos=Number(sel&&sel.value)||60;
 if(Array.isArray(datos))datos=datos.map(d=>({...d,duracion_minutos:minutos}));
 else datos={...datos,duracion_minutos:minutos};
 return insertOriginal(datos);
